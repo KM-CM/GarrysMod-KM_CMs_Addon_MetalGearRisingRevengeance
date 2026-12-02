@@ -270,8 +270,8 @@ end
 
 local HEAD_BONE = "bone006"
 
-ENT.flHeadStiffness = 6
-ENT.flHeadDamping = 4
+ENT.flHeadStiffness = 55
+ENT.flHeadDamping = 14
 
 ENT.m_flTargetChirpVolume = 0
 
@@ -334,9 +334,22 @@ ENT.pActiveWeaponTemplates = {
 		Delay = function() return 60 / 1200 end,
 
 		Sound = function() return "GekkoMachineGunFire" end,
-		SoundAuto = function() return "GekkoMachineGunFireAuto", "GekkoMachineGunFireAuto", "GekkoMachineGunFireAuto" end,
+		SoundAuto = function() return "GekkoMachineGunFireAuto" end,
 
-		Damage = function() return 70 end
+		Damage = function() return 70 end,
+
+		ReverbRoomScale = function() return 800 ^ 3 end,
+
+		ReverbAtmosphereInside = function() return "WeaponAtmosphereAssaultRifleInside" end,
+		ReverbAtmosphereOutside = function() return "WeaponAtmosphereAssaultRifleOutside" end,
+
+		ReverbReflectionInside = function() return "WeaponReflectionAssaultRifleInside" end,
+		ReverbReflectionOutside = function() return "WeaponReflectionAssaultRifleOutside" end,
+
+		ReverbReflectionInsideVolume = function() return	.35 end,
+		ReverbReflectionOutsideVolume = function() return	.35 end,
+		ReverbAtmosphereInsideVolume = function() return	.35 end,
+		ReverbAtmosphereOutsideVolume = function() return	.35 end
 	}
 }
 
@@ -355,75 +368,24 @@ ENT.pActiveBodyTemplates = {
 
 ENT.m_flDontTurnHeadTime = 0
 
+local HEAD_DATA = {
+	sBone = HEAD_BONE,
+	sAngles = "aHeadAngles",
+	sTarget = "vaAimTargetPose",
+	sDontTurnTime = "m_flDontTurnHeadTime",
+	sVelocity = "vHeadVelocity",
+	sStiffness = "flHeadStiffness",
+	sDamping = "flHeadDamping",
+	sOverrideStiffness = "flOverrideHeadStiffnessThisTick",
+	sOverrideDamping = "flOverrideHeadDampingThisTick",
+	vOffset = Vector( 2.7, -12, 47 ),
+	flPitchClamp = 50,
+	fPostShootAngles = function( self, aShoot ) self:SetMachineGunAngles( aShoot ) end
+}
+
 function ENT:HandleTurning( MyTable )
 	local flFrameTime = BaseClass.HandleTurning( self, MyTable )
-
-	local iBoneID = self:LookupBone( HEAD_BONE )
-	if iBoneID && self.aHeadAngles then
-		local vPos, aAngles = self:GetBonePosition( iBoneID )
-
-		local aShoot = aAngles:Up():Angle()
-		self:SetMachineGunAngles( aShoot )
-
-		local aHeadAngles = self.aHeadAngles
-
-		local vDelta = Vector()
-
-		local vaHeadTarget = self.vaAimTargetPose
-		if isvector( vaHeadTarget ) then
-			vaHeadTarget = ( vaHeadTarget - ( vPos + aAngles:Up() * 47 + aAngles:Right() * -12 + aAngles:Forward() * 2.7 ) ):Angle()
-
-			local flPitch = math.AngleDifference( aShoot[ 1 ], aHeadAngles[ 1 ] )
-			if CurTime() <= self.m_flDontTurnHeadTime then
-				vaHeadTarget[ 1 ] = flPitch
-				vaHeadTarget[ 2 ] = self:GetAngles()[ 2 ]
-			else
-				local flDiff = math.AngleDifference( vaHeadTarget[ 1 ], flPitch )
-				if flDiff < -50 then vaHeadTarget[ 1 ] = flPitch - 50
-				elseif flDiff > 50 then vaHeadTarget[ 1 ] = flPitch + 50 end
-			end
-
-			vDelta[ 1 ] = math.AngleDifference( vaHeadTarget[ 1 ], aShoot[ 1 ] )
-			vDelta[ 2 ] = math.AngleDifference( vaHeadTarget[ 2 ], aShoot[ 2 ] )
-		elseif isangle( vaHeadTarget ) then
-			local flPitch = math.AngleDifference( aShoot[ 1 ], aHeadAngles[ 1 ] )
-			if CurTime() <= self.m_flDontTurnHeadTime then
-				vaHeadTarget[ 1 ] = flPitch
-				vaHeadTarget[ 2 ] = self:GetAngles()[ 2 ]
-			else
-				local flDiff = math.AngleDifference( vaHeadTarget[ 1 ], flPitch )
-				if flDiff < -50 then vaHeadTarget[ 1 ] = flPitch - 50
-				elseif flDiff > 50 then vaHeadTarget[ 1 ] = flPitch + 50 end
-			end
-
-			vDelta[ 1 ] = math.AngleDifference( vaHeadTarget[ 1 ], aShoot[ 1 ] )
-			vDelta[ 2 ] = math.AngleDifference( vaHeadTarget[ 2 ], aShoot[ 2 ] )
-		else
-			if CurTime() <= self.m_flDontTurnHeadTime then
-				local flPitch = math.AngleDifference( aShoot[ 1 ], aHeadAngles[ 1 ] )
-				local aAngles = self:GetAngles()
-				vDelta[ 1 ] = math.AngleDifference( flPitch, aShoot[ 1 ] )
-				vDelta[ 2 ] = math.AngleDifference( self:GetAngles()[ 2 ], aShoot[ 2 ] )
-			end
-
-			// vDelta is left zero - we must slow down (by vaAimTargetBody polling rules)
-			//	local aAngles = self:GetAngles()
-			//	vDelta[ 1 ] = math.AngleDifference( aAngles[ 1 ], aShoot[ 1 ] )
-			//	vDelta[ 2 ] = math.AngleDifference( aAngles[ 2 ], aShoot[ 2 ] )
-		end
-
-		local vHeadVelocity = self.vHeadVelocity
-		vHeadVelocity:Add( vDelta * ( self.flOverrideHeadStiffnessThisTick || self.flHeadStiffness ) * flFrameTime )
-		vHeadVelocity:Mul( math.exp( -( self.flOverrideHeadDampingThisTick || self.flHeadDamping ) * flFrameTime ) )
-
-		self.flOverrideHeadStiffnessThisTick = nil
-		self.flOverrideHeadDampingThisTick = nil
-
-		aHeadAngles[ 1 ] = aHeadAngles[ 1 ] + vHeadVelocity[ 1 ] * flFrameTime
-		aHeadAngles[ 2 ] = aHeadAngles[ 2 ] + vHeadVelocity[ 2 ] * flFrameTime
-
-		self:ManipulateBoneAngles( iBoneID, Angle( aHeadAngles[ 2 ], 0, aHeadAngles[ 1 ] ) )
-	end
+	RotateBone( self, flFrameTime, HEAD_DATA, MyTable )
 end
 
 function ENT:OnKilled( ... )

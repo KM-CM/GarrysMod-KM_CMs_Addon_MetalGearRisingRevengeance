@@ -4,17 +4,6 @@ if !CLASS_DESPERADO_WORLD_MARSHAL then Add_NPC_Class "CLASS_DESPERADO_WORLD_MARS
 
 ENT.m_iDefaultClass = CLASS_DESPERADO_WORLD_MARSHAL
 
-ENT.m_sIdleSequence = "idle"
-ENT.m_sIdleSequenceAir = "fly_loop"
-
-ENT.vHullMins = Vector( -200, -200, 0 )
-ENT.vHullMaxs = Vector( 200, 200, 800 )
-
-ENT.flBodyStiffness = 2
-ENT.flBodyDamping = 8
-
-ENT.flGravityMultiplierInAir = 1.5
-
 ENT.bCannotCarryWeapons = true
 
 ENT.flVisionYaw = 120
@@ -197,30 +186,6 @@ function ENT:OnLandOnGround()
 	end
 end
 
-ENT.flTopSpeed = 500
-ENT.flJogSpeed = ENT.flTopSpeed
-ENT.flPowerWalkSpeed = 500
-ENT.flWalkSpeed = 280
-
-// TODO: This REALLY needs root motion. Sadly, I have no idea how to implement it :(
-function ENT:MoveAlongPath( pPath, flSpeed, _, tFilter )
-	local pLocomotion = self.loco
-
-	pLocomotion:SetDesiredSpeed( flSpeed )
-
-	local flAccelDecel = self.flTopSpeed * 3
-	pLocomotion:SetAcceleration( flAccelDecel )
-	pLocomotion:SetDeceleration( flAccelDecel )
-	pLocomotion:SetJumpHeight( self.flJumpHeight )
-
-	local flVelocity = GetVelocity( self ):Length()
-	if flVelocity <= 12 || !self:IsOnGround() then
-	elseif flVelocity <= ( self.flTopSpeed * 1.1 ) then
-		self.flWalkTime = CurTime() + .1
-		self:PromoteSequence( "walk", flVelocity / self:GetSequenceGroundSpeed( self:LookupSequence "walk" ) )
-	end
-	
-	self:GroundMovement( pPath, tFilter )
-end
-
 ENT.m_sDefaultCombatSchedule = "IntimidationWalk"
+
+include "Locomotion.lua"

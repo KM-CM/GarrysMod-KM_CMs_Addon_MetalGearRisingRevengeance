@@ -57,7 +57,7 @@ end
 ENT.flTopSpeed = 512
 ENT.flJogSpeed = ENT.flTopSpeed
 ENT.flWalkSpeed = 70
-ENT.flFasterWalkSpeed = 87
+ENT.flPurposeWalkSpeed = 75
 ENT.flPowerWalkSpeed = 100
 
 ENT.flChargeSpeed = 820
@@ -84,9 +84,9 @@ function ENT:MoveAlongPath( pPath, flSpeed, flHeight, tFilter, bAllowSliding, fl
 		if flSpeed <= self.flWalkSpeed * 1.1 then
 			self.LATW_flValidTime = CurTime() + 1 / 3
 			self.LATW_sActivity = "Walk"
-		elseif flSpeed <= self.flFasterWalkSpeed then
+		elseif flSpeed <= self.flPurposeWalkSpeed * 1.1 then
 			self.LATW_flValidTime = CurTime() + 1 / 3
-			self.LATW_sActivity = "FasterWalk"
+			self.LATW_sActivity = "PurposeWalk"
 		else
 			self.LATW_flValidTime = CurTime() + 1 / 3
 			self.LATW_sActivity = "PowerWalk"

@@ -184,12 +184,7 @@ function ENT:GetMuzzleFlashAngles( sMuzzleFlash )
 end
 
 function ENT:SetupDataTables()
-	self:NetworkVar( "Bool", "IsSliding" )
-	self:NetworkVar( "Float", "SlideStrength" )
 	self:NetworkVar( "Angle", "KordAngles" )
 end
 
-if SERVER then
-	include "Server.lua"
-	AddCSLuaFile "Slide.lua"
-else include "Slide.lua" end
+if SERVER then include "Server.lua" end

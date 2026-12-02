@@ -95,7 +95,7 @@ function EFFECT:Think()
 			EmitSound( "GekkoExcrementSplash", vHitPos, nil, nil, Rand( 1 / 3, 1 ) )
 
 			if math.random() * math.random() <= flDelta then
-				util.Decal( "Splash.Large", vHitPos + vHitNormal, vHitPos - vHitNormal )
+				util.Decal( "Antlion.Splat", vHitPos + vHitNormal, vHitPos - vHitNormal )
 			end
 		end )
 	end

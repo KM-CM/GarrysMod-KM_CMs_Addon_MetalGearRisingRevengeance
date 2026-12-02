@@ -136,18 +136,20 @@ ENT.flWalkSpeed = 100
 ENT.flSkateTime = 0
 
 function ENT:MoveAlongPath( pPath, flSpeed, _, tFilter )
-	local pLocomotion = self.loco
-	pLocomotion:SetDesiredSpeed( flSpeed )
 	local vVelocity = GetVelocity( self )
 	local f = vVelocity:Length()
-	local bWalking = f <= ( self.flWalkSpeed * 1.1 )
-	local flAccelDecel = self.flTopSpeed * ( bWalking && 5 || .5 )
-	pLocomotion:SetAcceleration( flAccelDecel )
-	pLocomotion:SetDeceleration( flAccelDecel )
-	pLocomotion:SetJumpHeight( 0 )
-	if f <= 12 || !self:IsOnGround() then self:PromoteSequence( self.m_sIdleSequence )
+	local bWalking = flSpeed <= ( self.flWalkSpeed * 1.1 )
+	if !bWalking then
+		local pLocomotion = self.loco
+		pLocomotion:SetDesiredSpeed( flSpeed )
+		local flAccelDecel = self.flTopSpeed * .5
+		pLocomotion:SetAcceleration( flAccelDecel )
+		pLocomotion:SetDeceleration( flAccelDecel )
+		pLocomotion:SetJumpHeight( 0 )
+	end
+	if !bWalking && ( f <= 12 || !self:IsOnGround() ) then self:PromoteSequence( self.m_sIdleSequence )
 	elseif bWalking then
-		self:PromoteSequence( "walk_f", GetVelocity( self ):Length() / self:GetSequenceGroundSpeed( self:LookupSequence "walk_f" ) )
+		self:DoRootMotion( "walk_f", flSpeed )
 	else
 		self.flSkateTime = CurTime() + .1
 		self:PromoteSequence( self.m_sIdleSequence )
@@ -259,12 +261,10 @@ function ENT:Think( ... )
 	end
 
 	local b = CurTime() <= self.flSkateTime
-	self:SetIsSliding( b )
 	if b then
 		pSkateLoop:ChangeVolume( math.Approach( pSkateLoop:GetVolume(), 1, FrameTime() ) )
 		local flSlide = GetVelocity( self ):Length() / self.flTopSpeed
 		pSkateLoop:ChangePitch( flSlide ^ .5 * 125 )
-		self:SetSlideStrength( flSlide )
 	else
 		pSkateLoop:ChangeVolume( math.Approach( pSkateLoop:GetVolume(), 0, FrameTime() ) )
 	end
@@ -394,10 +394,10 @@ function ENT:Stand() self.loco:SetJumpHeight( 0 ) BaseClass.Stand( self ) end
 ENT.m_sDefaultCombatSchedule = "UnmannedGearGRADCombat"
 
 RegisterSchedule( "UnmannedGearGRADCombat", { Execute = function( self, pSchedule, MyTable )
-	if table.IsEmpty( MyTable.tEnemies ) then return true end
+	if table.IsEmpty( MyTable.tBullseyes ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
 
 	local pEnemy = MyTable.Enemy
-	if !IsValid( pEnemy ) then return true end
+	if !IsValid( pEnemy ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
 
 	local pEnemy, pTrueEnemy = MyTable.SetupEnemy( self, pEnemy )
 
@@ -419,10 +419,10 @@ RegisterSchedule( "UnmannedGearGRADCombat", { Execute = function( self, pSchedul
 end } )
 
 RegisterSchedule( "GRADSlideToMelee", { Execute = function( self, pSchedule, MyTable )
-	if table.IsEmpty( MyTable.tEnemies ) then return true end
+	if table.IsEmpty( MyTable.tBullseyes ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
 
 	local pEnemy = MyTable.Enemy
-	if !IsValid( pEnemy ) then return true end
+	if !IsValid( pEnemy ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
 
 	local pEnemy, pTrueEnemy = MyTable.SetupEnemy( self, pEnemy )
 
@@ -478,10 +478,10 @@ RegisterSchedule( "GRADSlideToMelee", { Execute = function( self, pSchedule, MyT
 end } )
 
 RegisterSchedule( "GRADCombatWalk", { Execute = function( self, pSchedule, MyTable )
-	if table.IsEmpty( MyTable.tEnemies ) then return true end
+	if table.IsEmpty( MyTable.tBullseyes ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
 
 	local pEnemy = MyTable.Enemy
-	if !IsValid( pEnemy ) then return true end
+	if !IsValid( pEnemy ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
 
 	local pEnemy, pTrueEnemy = MyTable.SetupEnemy( self, pEnemy )
 
@@ -565,7 +565,6 @@ RegisterSchedule( "GRADBunker", {
 		if !MyTable.m_bInBunkerMode then
 			MyTable.AnimationSystemHalt( self, MyTable )
 			MyTable.m_bInBunkerMode = true
-			self:SetIsSliding( false )
 			MyTable.PlaySequenceAndWait( self, "wall_enter", bIdle && math_Rand( .5, 1 ) || math_Rand( 1, 1.5 ), true )
 			MyTable.flAnimationSystemStopFor = CurTime() + 1
 			return
@@ -658,7 +657,6 @@ RegisterSchedule( "GRADBunker", {
 			if MyTable.m_bInBunkerMode then
 				MyTable.AnimationSystemHalt( self, MyTable )
 				MyTable.m_bInBunkerMode = nil
-				self:SetIsSliding( false )
 				MyTable.PlaySequenceAndWait( self, "wall_exit", ( !IsValid( MyTable.Enemy ) || table.IsEmpty( MyTable.tEnemies ) ) && math_Rand( .5, 1 ) || math_Rand( 1, 1.5 ), true )
 			end
 		end

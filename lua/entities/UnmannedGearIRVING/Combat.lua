@@ -11,7 +11,7 @@ function ENT:OhBoyItsTimeToJump( pEnemy, MyTable, fOnComplete )
 end
 
 function ENT:Taunt( pEnemy, MyTable )
-	local flMultiplier = math.Rand( 1, 1.25 )
+	local flMultiplier = math.Rand( .9, 1.1 )
 
 	timer.Simple( 1 / flMultiplier, function()
 		if !IsValid( self ) then return end
@@ -151,7 +151,7 @@ RegisterSchedule( "GekkoCharge", {
 		MyTable.ManageFlankPath( self, pEnemyPath, pEnemy, pSchedule, MyTable )
 
 		if !pSchedule.m_bInitialized then
-			if !IsValid( pEnemy ) then return true end
+			if !IsValid( pEnemy ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
 	
 			pSchedule.m_bInitialized = true
 	
@@ -702,10 +702,10 @@ ENT.m_sDefaultCombatSchedule = "UnmannedGearIRVINGCombat"
 RegisterSchedule( "UnmannedGearIRVINGCombat", { Execute = function( self, pSchedule, MyTable )
 	MyTable.GekkoChirpControllerCombat( self, MyTable )
 
-	if table.IsEmpty( MyTable.tEnemies ) then return true end
+	if table.IsEmpty( MyTable.tBullseyes ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
 
 	local pEnemy = MyTable.Enemy
-	if !IsValid( pEnemy ) then return true end
+	if !IsValid( pEnemy ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
 
 	local pEnemy, pTrueEnemy = self:SetupEnemy( pEnemy )
 
@@ -793,7 +793,8 @@ ENT.flDesiredAttackTime = -1
 // TODO: This needs a hull check in the general direction of the enemy
 function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 	if CurTime() > MyTable.flDesiredAttackTime then
-		MyTable.sDesiredAttack = math.random( 1, 3 ) == 1 && "GekkoStomp" || ( math.random( 2 ) == 1 && "GekkoAttackRoundhouse" || "GekkoAttackStraight" )
+		local i = math.random( 3 )
+		MyTable.sDesiredAttack = i == 1 && "GekkoStomp" || i == 2 && "GekkoAttackRoundhouse" || "GekkoAttackStraight"
 		MyTable.flDesiredAttackTime = CurTime() + math.random() * math.random() * 16
 	end
 
