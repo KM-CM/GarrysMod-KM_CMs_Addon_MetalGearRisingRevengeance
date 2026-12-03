@@ -1,10 +1,5 @@
 // It's totally not cow robot piss, trust me ;)
 
-// Entity = Owner
-// Magnitude = Volume (L)
-// Scale = Volumetric flow rate (L/s)
-// Radius = Nozzle diameter (m)
-
 local ParticleEmitter = ParticleEmitter
 local pi = math.pi
 local min = math.min
