@@ -850,7 +850,6 @@ function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 		MyTable.sDesiredAttack = nil
 		MyTable.flDesiredAttackTime = -1
 
-		//return MyTable.SetSchedule( self, sDesiredAttack, MyTable )
-		return MyTable.SetSchedule( self, "GekkoAttackRoundhouse", MyTable )
+		return MyTable.SetSchedule( self, sDesiredAttack, MyTable )
 	end
 end
