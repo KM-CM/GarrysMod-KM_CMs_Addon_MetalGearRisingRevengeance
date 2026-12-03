@@ -380,7 +380,9 @@ local HEAD_DATA = {
 	sOverrideDamping = "flOverrideHeadDampingThisTick",
 	vOffset = Vector( 2.7, -12, 47 ),
 	flPitchClamp = 50,
-	fPostShootAngles = function( self, aShoot ) self:SetMachineGunAngles( aShoot ) end
+	fPostShootAngles = function( self, aShoot ) self:SetMachineGunAngles( aShoot ) end,
+	PitchAxis = 3,
+	YawAxis = 1
 }
 
 function ENT:HandleTurning( MyTable )
@@ -416,7 +418,7 @@ function ENT:OnKilled( ... )
 					if !IsValid( self ) then return end
 					local vPos = self:GetPos()
 					util_ScreenShake( vPos, 14, 80, 1.5, 4096, true )
-					util.BlastDamage( self, self, vPos, math.Rand( 250, 300 ), 4096 * math.Rand( .8, 1.2 ) )
+					util.BlastDamage( self, self, vPos, 400, 4096 * math.Rand( .8, 1.2 ) )
 					ParticleEffect( "kf2_sl_splode_fire_real333", vPos, Angle( 0, math.random() * 360, 0 ) )
 					self:EmitSound "GekkoNuclearDetonation"
 					self:Remove()

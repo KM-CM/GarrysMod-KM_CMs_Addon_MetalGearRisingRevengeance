@@ -101,7 +101,11 @@ function ENT:DoChargeDamageInternal( pSchedule, MyTable, pTrueEnemy )
 			return false
 		end
 	} ).HitWorld && !pSchedule.bHitWorld then
+		self:EmitSound "GekkoLand"
+		self:EmitSound "GekkoLandThud"
+
 		util_ScreenShake( self:GetPos() + self:OBBCenter(), 16, 15, 4, 4096, true )
+
 		bStop = true
 		pSchedule.bHitWorld = true
 	end
@@ -287,6 +291,10 @@ RegisterSchedule( "GekkoCharge", {
 
 // TODO: Maybe implement the actual 360 cartwheel?
 // This has a very interesting, very sloppy hitbox xD
+
+// UPD: I made it hit the enemy with a hacky ass hack,
+// but a 360 hitbox would still be very cool here
+
 RegisterSchedule( "GekkoAttackRoundhouse", { Execute = function( self, pSchedule, MyTable )
 	local pEnemy, pTrueEnemy = MyTable.Enemy
 
@@ -350,11 +358,20 @@ RegisterSchedule( "GekkoAttackRoundhouse", { Execute = function( self, pSchedule
 	end
 
 	timer.Simple( .1 / flMultiplier, function()
-		local bHit
 		if !IsValid( self ) then return end
+
+		local bHit
+
+		local dTarget
+		if IsValid( pEnemy ) then
+			dTarget = pEnemy:GetPos() + pEnemy:OBBCenter() - self:GetPos()
+			dTarget[ 3 ] = 0
+			dTarget:Normalize()
+		else dTarget = -self:GetForward() end
+
 		if util.TraceHull( {
 			start = self:GetPos(),
-			endpos = self:GetPos() + self:GetForward() * 80 * flModelScale,
+			endpos = self:GetPos() + dTarget * 180 * flModelScale,
 			mins = vMins,
 			maxs = vMaxs,
 			filter = function( pEntity )
@@ -387,11 +404,20 @@ RegisterSchedule( "GekkoAttackRoundhouse", { Execute = function( self, pSchedule
 	end )
 
 	timer.Simple( .18 / flMultiplier, function()
-		local bHit
 		if !IsValid( self ) then return end
-		/*if */util.TraceHull( {
+
+		local bHit
+
+		local dTarget
+		if IsValid( pEnemy ) then
+			dTarget = pEnemy:GetPos() + pEnemy:OBBCenter() - self:GetPos()
+			dTarget[ 3 ] = 0
+			dTarget:Normalize()
+		else dTarget = -self:GetForward() end
+
+		if util.TraceHull( {
 			start = self:GetPos(),
-			endpos = self:GetPos() + self:GetForward() * 80 * flModelScale,
+			endpos = self:GetPos() + dTarget * 180 * flModelScale,
 			mins = vMins,
 			maxs = vMaxs,
 			filter = function( pEntity )
@@ -416,7 +442,7 @@ RegisterSchedule( "GekkoAttackRoundhouse", { Execute = function( self, pSchedule
 			end,
 			mask = MASK_SOLID
 		// In case we hit the world
-		} )/*.Hit && !bHit then self:EmitSound "GekkoImpact" bHit = true bShake = true end*/
+		} ).Hit && !bHit then self:EmitSound "GekkoImpact" bHit = true bShake = true end
 
 		if !bHit then self:EmitSound "GekkoSwing" end
 
@@ -459,10 +485,10 @@ RegisterSchedule( "GekkoAttackStraight", { Execute = function( self, pSchedule, 
 	MyTable.AnimationSystemHalt( self, MyTable )
 
 	local sWarmupSequence = "att2_1"
-	local flWarmupMultiplier = math.Rand( .75, 1 )
+	local flWarmupMultiplier = math.max( math.Rand( .75, 1 ), GetVelocity( self ):Length() / self:GetSequenceGroundSpeed( self:LookupSequence "run" ) )
 
 	local sSequence = "att2_2"
-	local flMultiplier = flWarmupMultiplier
+	local flMultiplier = math.Rand( .75, 1 )
 
 	MyTable.LAT_flAmount = MyTable.LAT_flAmount + .115 * flMultiplier
 
@@ -800,7 +826,7 @@ function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 
 	local sDesiredAttack = MyTable.sDesiredAttack
 
-	local flStomp = MyTable.GetStompDamageRadius( self ) * ( sDesiredAttack == "GekkoAttackRoundhouse" && 1.25 || sDesiredAttack == "GekkoStomp" && 2 || 2.5 )
+	local flStomp = MyTable.GetStompDamageRadius( self ) * ( sDesiredAttack == "GekkoAttackRoundhouse" && 1.25 || sDesiredAttack == "GekkoStomp" && 2.5 || 2.75 )
 
 	local bStomp
 
@@ -824,6 +850,7 @@ function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 		MyTable.sDesiredAttack = nil
 		MyTable.flDesiredAttackTime = -1
 
-		return MyTable.SetSchedule( self, sDesiredAttack, MyTable )
+		//return MyTable.SetSchedule( self, sDesiredAttack, MyTable )
+		return MyTable.SetSchedule( self, "GekkoAttackRoundhouse", MyTable )
 	end
 end

@@ -389,7 +389,7 @@ end
 
 function ENT:Stand() self.loco:SetJumpHeight( 0 ) BaseClass.Stand( self ) end
 
-// TODO: Rework this into the new WeaponsPlatformSkateMelee and use that instead
+// TODO: Rework this into the new SkatePlatformMelee and use that instead
 
 ENT.m_sDefaultCombatSchedule = "UnmannedGearGRADCombat"
 
