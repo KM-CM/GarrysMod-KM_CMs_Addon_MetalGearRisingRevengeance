@@ -195,10 +195,10 @@ RegisterSchedule( "GekkoCharge", {
 			pSchedule.flDuration = flDuration
 			pSchedule.flEndTime = CurTime() + flDuration
 	
-			if IsValid( pEnemy ) && math.random( 4 ) == 1 && MyTable.IsInterceptJumpLegalShort( self, pEnemy, MyTable.flJumpHeight ) then
+			if IsValid( pEnemy ) && math.random() <= .35 && MyTable.IsInterceptJumpLegalShort( self, pEnemy, MyTable.flJumpHeight ) then
 				MyTable.OhBoyItsTimeToJump( self, pEnemy, MyTable, MyTable.fOnComplete )
 				return
-			elseif math.random( 4 ) == 1 then
+			elseif math.random() <= .35 then
 				pSchedule.flJumpChance = math.Rand( .08, .2 )
 			else pSchedule.flJumpChance = math.Rand( .04, .08 ) end
 		end
