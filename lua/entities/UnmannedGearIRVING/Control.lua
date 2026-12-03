@@ -77,7 +77,13 @@ function ENT:HandleControl( MyTable, pController )
 			MyTable.AnimationSystemHalt( self, MyTable )
 
 			local sWarmupSequence = "att2_1"
-			local flWarmupMultiplier = math.max( math.Rand( .75, 1 ), GetVelocity( self ):Length() / self:GetSequenceGroundSpeed( self:LookupSequence "run" ) )
+			local flWarmupMultiplier = math.max(
+				math.Rand( .75, 1 ),
+				math.min(
+					GetVelocity( self ):Length() / self:GetSequenceGroundSpeed( self:LookupSequence "run" ),
+					MyTable.flTopSpeed / self:GetSequenceGroundSpeed( self:LookupSequence "run" )
+				)
+			)
 		
 			local sSequence = "att2_2"
 			local flMultiplier = math.Rand( .75, 1 )
@@ -173,7 +179,7 @@ function ENT:HandleControl( MyTable, pController )
 			MyTable.Dodge.DodgeLeft.Perform( self, MyTable, 1 )
 		elseif bit.band( pController.CONTROL_iButtons || 0, IN_MOVERIGHT ) != 0 then
 			MyTable.Dodge.DodgeRight.Perform( self, MyTable, 1 )
-		elseif bit.band( pController.CONTROL_iButtons || 0, IN_BACK ) != 0 then
+		else
 			MyTable.Dodge.DodgeBack.Perform( self, MyTable, 1 )
 		end
 

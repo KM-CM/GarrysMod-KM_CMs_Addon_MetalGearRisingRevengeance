@@ -485,7 +485,13 @@ RegisterSchedule( "GekkoAttackStraight", { Execute = function( self, pSchedule, 
 	MyTable.AnimationSystemHalt( self, MyTable )
 
 	local sWarmupSequence = "att2_1"
-	local flWarmupMultiplier = math.max( math.Rand( .75, 1 ), GetVelocity( self ):Length() / self:GetSequenceGroundSpeed( self:LookupSequence "run" ) )
+	local flWarmupMultiplier = math.max(
+		math.Rand( .75, 1 ),
+		math.min(
+			GetVelocity( self ):Length() / self:GetSequenceGroundSpeed( self:LookupSequence "run" ),
+			MyTable.flTopSpeed / self:GetSequenceGroundSpeed( self:LookupSequence "run" )
+		)
+	)
 
 	local sSequence = "att2_2"
 	local flMultiplier = math.Rand( .75, 1 )

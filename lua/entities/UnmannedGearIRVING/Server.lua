@@ -187,7 +187,7 @@ ENT.tSequenceEvents = {
 }
 
 function ENT:Initialize()
-	if self.LAT_flAmount == -1 then self.LAT_flAmount = math.random() * ( self.LAT_flTauntPurgeMax || ( self.LAT_flSize * .5 ) ) end
+	if self.LAT_flAmount == -1 then self.LAT_flAmount = self.LAT_flSize * .5 * math.random() * math.random() end
 
 	self:SetHealth( 16384 )
 	self:SetMaxHealth( 16384 )
