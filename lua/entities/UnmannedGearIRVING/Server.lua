@@ -5,9 +5,6 @@ ENT.m_iDefaultClass = CLASS_DESPERADO_WORLD_MARSHAL
 
 ENT.bNightVision = true
 
-ENT.vHullDuckMins = ENT.vHullMins
-ENT.vHullDuckMaxs = ENT.vHullMaxs
-
 ENT.bCannotCarryWeapons = true
 
 ENT.flVisionYaw = 120
@@ -309,8 +306,6 @@ function ENT:OnRemove()
 
 	BaseClass.OnRemove( self )
 end
-
-ENT.flNextMachineGunShot = 0
 
 ENT.pActiveWeaponTemplates = {
 	MachineGun = {

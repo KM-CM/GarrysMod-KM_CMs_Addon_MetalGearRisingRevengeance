@@ -3,11 +3,14 @@ ENT.m_sIdleSequenceAir = "jump"
 
 ENT.flGravityMultiplierInAir = 3
 
-ENT.flBodyStiffness = 14
-ENT.flBodyDamping = 10
+ENT.flBodyStiffness = 28
+ENT.flBodyDamping = 20
 
 ENT.vHullMins = Vector( -30, -30 )
 ENT.vHullMaxs = Vector( 30, 30, 160 )
+
+ENT.vHullDuckMins = Vector( -20, -20 )
+ENT.vHullDuckMaxs = Vector( 20, 20, 100 )
 
 function ENT:ForceTurnAroundLeft( MyTable )
 	MyTable.flBoneActuatorsTime = 0
@@ -92,75 +95,68 @@ function ENT:MoveAlongPath( pPath, flSpeed, flHeight, tFilter, bAllowSliding, fl
 			self.LATW_sActivity = "PowerWalk"
 		end
 
-		self:DoRootMotion( "walk", flSpeed * flMultiplier )
+		self:DoRootMotion( "walk", flSpeed * flMultiplier, nil, nil, flHeight )
 	else
 		self.LATW_flValidTime = CurTime() + 1
 		self.LATW_sActivity = "Sprint"
 
-		self:DoRootMotion( "run", flSpeed * flMultiplier )
+		self:DoRootMotion( "run", flSpeed * flMultiplier, nil, nil, flHeight )
 	end
 
 	self:GroundMovement( pPath, tFilter, flToleranceOverride, bNoAvoid, fJump, fDrop )
 end
 
 ENT.flBoneActuatorsTime = 0
-ENT.flBoneActuatorsCurrent = 0
+ENT.flBoneActuatorsStand = 0
+ENT.flBoneActuatorsCrouch = 0
 
 local vTemp = Vector()
 local aTemp = Angle()
 
+function ENT:Crouching() return self.m_bCrouch end
+function ENT:SetCrouchTarget( flTarget ) self.m_bCrouch = flTarget <= .5 end
+function ENT:GetCrouchTarget() return self.m_bCrouch && 1 || 0 end
+
 function ENT:ApplyGoddamnBonesFix()
-	local flCurrent = math.Approach( self.flBoneActuatorsCurrent, CurTime() <= self.flBoneActuatorsTime && 1 || 0, 4 * FrameTime() )
-	self.flBoneActuatorsCurrent = flCurrent
+	local bCrouch = self.m_bCrouch
 
-	local i = self:LookupBone "bone081"
-	aTemp[ 1 ] = 0
-	aTemp[ 2 ] = 0
-	aTemp[ 3 ] = -10 * flCurrent
-	self:ManipulateBoneAngles( i, aTemp )
+	local vMins = self.vHullMins
 
-	local i = self:LookupBone "bone049"
-	aTemp[ 1 ] = 0
-	aTemp[ 2 ] = 0
-	aTemp[ 3 ] = -10 * flCurrent
-	self:ManipulateBoneAngles( i, aTemp )
+	local vWithOffset = Vector( vMins )
+	vWithOffset[ 3 ] = vWithOffset[ 3 ] + 12
 
-	local i = self:LookupBone "bone083"
-	aTemp[ 1 ] = 0
-	aTemp[ 2 ] = 0
-	aTemp[ 3 ] = 40 * flCurrent
-	self:ManipulateBoneAngles( i, aTemp )
+	if util.TraceHull ( {
+		start = self:GetPos(),
+		endpos = self:GetPos(),
+		mins = vWithOffset,
+		maxs = self.vHullMaxs,
+		filter = function( pEntity )
+			if pEntity == self || IsBullshitNonSolidEntity( pEntity ) then return false end
+			return true
+		end,
+		mask = MASK_SOLID
+	} ).Hit then bCrouch = true end
 
-	local i = self:LookupBone "bone051"
-	aTemp[ 1 ] = 0
-	aTemp[ 2 ] = 0
-	aTemp[ 3 ] = 40 * flCurrent
-	self:ManipulateBoneAngles( i, aTemp )
+	self.m_bLastRealCrouch = bCrouch
 
-	local i = self:LookupBone "bone004"
-	aTemp[ 1 ] = 0
-	aTemp[ 2 ] = 0
-	aTemp[ 3 ] = -30 * flCurrent
-	self:ManipulateBoneAngles( i, aTemp )
-	vTemp[ 1 ] = 1
-	vTemp[ 2 ] = 1
-	vTemp[ 3 ] = 1 - .5 * flCurrent
-	self:ManipulateBoneScale( i, vTemp )
-	vTemp[ 1 ] = 0
-	vTemp[ 2 ] = -5 * flCurrent
-	vTemp[ 3 ] = -5 * flCurrent
-	self:ManipulateBonePosition( i, vTemp )
-	local i = self:LookupBone "bone005"
-	aTemp[ 1 ] = 0
-	aTemp[ 2 ] = 0
-	aTemp[ 3 ] = 32 * flCurrent
-	self:ManipulateBoneAngles( i, aTemp )
+	local flStand = math.Approach( self.flBoneActuatorsStand, CurTime() <= self.flBoneActuatorsTime && ( bCrouch && 0 || 1 ) || 0, 2 * FrameTime() )
+	self.flBoneActuatorsStand = flStand
 
-	local i = self:LookupBone "bone000"
-	aTemp[ 1 ] = 0
-	aTemp[ 2 ] = 0
-	aTemp[ 3 ] = -22.5 * flCurrent
-	self:ManipulateBoneAngles( i, aTemp )
+	local flCrouch = math.Approach( self.flBoneActuatorsCrouch, CurTime() <= self.flBoneActuatorsTime && ( bCrouch && 1 || 0 ) || 0, 2 * FrameTime() )
+	self.flBoneActuatorsCrouch = flCrouch
+
+	local vTargetMins, vTargetMaxs = LerpVector( flCrouch, vMins, self.vHullDuckMins ), LerpVector( flCrouch, self.vHullMaxs, self.vHullDuckMaxs )
+	local vCurrentMins, vCurrentMaxs = self:GetCollisionBounds()
+	if vCurrentMins != vTargetMins || vCurrentMaxs != vTargetMaxs then
+		self:SetCollisionBounds( vTargetMins, vTargetMaxs )
+
+		local flMass = self:GetPhysicsObject():GetMass()
+
+		if !IsValid( self:GetParent() ) && self:PhysicsInitShadow( false, false ) then
+			local pPhys = self:GetPhysicsObject()
+			if IsValid( pPhys ) then pPhys:SetMass( flMass ) end
+		end
+	end
 
 	local flMove = 0
 
@@ -170,8 +166,65 @@ function ENT:ApplyGoddamnBonesFix()
 	local iLayer = self.tSequences.run
 	if iLayer then flMove = flMove + self:GetLayerWeight( iLayer ) end
 
+	local i = self:LookupBone "bone081"
+	aTemp[ 1 ] = 0
+	aTemp[ 2 ] = 0
+	aTemp[ 3 ] = -10 * flStand + 70 * flCrouch
+	self:ManipulateBoneAngles( i, aTemp )
+
+	local i = self:LookupBone "bone049"
+	aTemp[ 1 ] = 0
+	aTemp[ 2 ] = 0
+	aTemp[ 3 ] = -10 * flStand + 70 * flCrouch
+	self:ManipulateBoneAngles( i, aTemp )
+
+	local i = self:LookupBone "bone083"
 	vTemp[ 1 ] = 0
 	vTemp[ 2 ] = 0
-	vTemp[ 3 ] = ( 20 - flMove * 7 ) * flCurrent
+	vTemp[ 3 ] = -26 * flCrouch
+	self:ManipulateBonePosition( i, vTemp )
+	aTemp[ 1 ] = 0
+	aTemp[ 2 ] = 0
+	aTemp[ 3 ] = 40 * flStand - 55 * flCrouch
+	self:ManipulateBoneAngles( i, aTemp )
+
+	local i = self:LookupBone "bone051"
+	vTemp[ 1 ] = 0
+	vTemp[ 2 ] = 0
+	vTemp[ 3 ] = -26 * flCrouch
+	self:ManipulateBonePosition( i, vTemp )
+	aTemp[ 1 ] = 0
+	aTemp[ 2 ] = 0
+	aTemp[ 3 ] = 40 * flStand - 55 * flCrouch
+	self:ManipulateBoneAngles( i, aTemp )
+
+	local i = self:LookupBone "bone004"
+	aTemp[ 1 ] = 0
+	aTemp[ 2 ] = 0
+	aTemp[ 3 ] = -30 * flStand - 30 * flCrouch
+	self:ManipulateBoneAngles( i, aTemp )
+	vTemp[ 1 ] = 1
+	vTemp[ 2 ] = 1
+	vTemp[ 3 ] = 1 - .5 * flStand
+	self:ManipulateBoneScale( i, vTemp )
+	vTemp[ 1 ] = 0
+	vTemp[ 2 ] = -5 * flStand
+	vTemp[ 3 ] = -5 * flStand
+	self:ManipulateBonePosition( i, vTemp )
+	local i = self:LookupBone "bone005"
+	aTemp[ 1 ] = 0
+	aTemp[ 2 ] = 0
+	aTemp[ 3 ] = 32 * flStand + 30 * flCrouch
+	self:ManipulateBoneAngles( i, aTemp )
+
+	local i = self:LookupBone "bone000"
+	aTemp[ 1 ] = 0
+	aTemp[ 2 ] = 0
+	aTemp[ 3 ] = -22.5 * math.max( flStand, flCrouch )
+	self:ManipulateBoneAngles( i, aTemp )
+
+	vTemp[ 1 ] = 0
+	vTemp[ 2 ] = 0
+	vTemp[ 3 ] = ( 20 - flMove * 7 ) * flStand - 50 * flCrouch
 	self:ManipulateBonePosition( i, vTemp )
 end

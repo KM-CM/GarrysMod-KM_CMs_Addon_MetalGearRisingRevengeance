@@ -11,6 +11,12 @@ function ENT:OhBoyItsTimeToJump( pEnemy, MyTable, fOnComplete )
 end
 
 function ENT:Taunt( pEnemy, MyTable )
+	if MyTable.m_bLastRealCrouch then
+		util.ScreenShake( self:GetPos() + self:OBBCenter(), 8, 40, 2, 4096, true )
+		self:EmitSound "GekkoTaunt"
+		return
+	end
+
 	local flMultiplier = math.Rand( .9, 1.1 )
 
 	timer.Simple( 1 / flMultiplier, function()
@@ -21,7 +27,7 @@ function ENT:Taunt( pEnemy, MyTable )
 
 	MyTable.AnimationSystemHalt( self, MyTable )
 
-	MyTable.PlaySequenceAndWait( self, "taunt", flMultiplier, nil, function()
+	MyTable.PlaySequenceAndMove( self, "taunt", flMultiplier, nil, function()
 		MyTable.vaAimTargetBody = nil
 
 		if IsValid( pEnemy ) then MyTable.vaAimTargetPose = pEnemy:GetPos() + pEnemy:OBBCenter() end
@@ -162,7 +168,7 @@ RegisterSchedule( "GekkoCharge", {
 			local bInterrupt
 	
 			timer.Simple( math.Rand( 0, self:SequenceDuration( self:LookupSequence "charge_start" ) ), function()
-				if !IsValid( self ) && !bInterrupt then return end
+				if !IsValid( self ) || !bInterrupt then return end
 				if math.random( 3 ) == 1 then MyTable.LowIfAvailable( self, MyTable ) end
 			end )
 	
@@ -325,7 +331,7 @@ RegisterSchedule( "GekkoAttackRoundhouse", { Execute = function( self, pSchedule
 	MyTable.MELEE_flEnd = CurTime() + self:SequenceDuration( sWarmupSequence ) / flWarmupMultiplier + self:SequenceDuration( sSequence ) / flMultiplier
 	MyTable.MELEE_flDamage = 4096 / flMultiplier
 	MyTable.MELEE_fvStart = function( self ) return self:GetPos() end
-	MyTable.MELEE_fvEnd = function( self ) return self:GetPos() + self:GetForward() * 80 end
+	MyTable.MELEE_fvEnd = function( self ) return self:GetPos() + self:GetForward() * 180 end
 
 	local vMins, vMaxs = Vector( MyTable.vHullMins ), Vector( MyTable.vHullMaxs )
 	local flModelScale = self:GetModelScale()
@@ -594,7 +600,9 @@ RegisterSchedule( "GekkoAttackStraight", { Execute = function( self, pSchedule, 
 	return true
 end } )
 
-function ENT:GetStompDamageRadius() return self:BoundingRadius() * 1.5 end
+function ENT:MyCommonDistanceValue() return self:BoundingRadius() * 1.5 end
+
+function ENT:GetStompDamageRadius() return self:BoundingRadius() * 2 end
 
 RegisterSchedule( "GekkoStomp", { Execute = function( self, pSchedule, MyTable )
 	local pEnemy, pTrueEnemy = MyTable.Enemy
@@ -822,7 +830,7 @@ end
 
 ENT.flDesiredAttackTime = -1
 
-// TODO: This needs a hull check in the general direction of the enemy
+// This is hacky as fuck lol
 function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 	if CurTime() > MyTable.flDesiredAttackTime then
 		local i = math.random( 3 )
@@ -830,20 +838,25 @@ function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 		MyTable.flDesiredAttackTime = CurTime() + math.random() * math.random() * 16
 	end
 
+	local dDirection = ( pEnemy:GetPos() + pEnemy:OBBCenter() - self:GetPos() ):GetNormalized()
+
+	local dFlat = Vector( dDirection )
+	if dFlat:Dot( self:GetForward() ) <= 0 then return end
+
 	local sDesiredAttack = MyTable.sDesiredAttack
 
-	local flStomp = MyTable.GetStompDamageRadius( self ) * ( sDesiredAttack == "GekkoAttackRoundhouse" && 1.25 || sDesiredAttack == "GekkoStomp" && 2.5 || 2.75 )
+	local flDistance = MyTable.MyCommonDistanceValue( self ) * ( sDesiredAttack == "GekkoAttackRoundhouse" && 1.25 || 2.5 )
 
-	local bStomp
+	local bHit
 
 	util.TraceLine( {
 		start = self:GetPos(),
-		endpos = self:GetPos() + ( pEnemy:GetPos() + pEnemy:OBBCenter() - self:GetPos() ):GetNormalized() * flStomp,
+		endpos = self:GetPos() + dDirection * flDistance,
 		filter = function( pHit )
 			if pHit == self || IsBullshitNonSolidEntity( pHit ) then return false end
 
 			if pHit == pTrueEnemy then
-				bStomp = true
+				bHit = true
 				return true
 			end
 
@@ -852,7 +865,7 @@ function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 		mask = MASK_SHOT
 	} )
 
-	if bStomp then
+	if bHit then
 		MyTable.sDesiredAttack = nil
 		MyTable.flDesiredAttackTime = -1
 

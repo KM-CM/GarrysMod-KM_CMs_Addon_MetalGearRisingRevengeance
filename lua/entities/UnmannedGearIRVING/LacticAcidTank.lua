@@ -23,6 +23,21 @@ function ENT:TauntExcrete( flAmount, MyTable, fCallback, fPreSound )
 
 	if flAmount <= 0 then return end
 
+	if MyTable.m_bLastRealCrouch then
+		util.ScreenShake( self:GetPos() + self:OBBCenter(), 8, 40, 2, 4096, true )
+		fPreSound()
+		self:EmitSound "GekkoTaunt"
+
+		MyTable.LAT_flAmount = math.Clamp( MyTable.LAT_flAmount - flAmount, 0, MyTable.LAT_flSize )
+		local pEffectData = EffectData()
+		pEffectData:SetEntity( self )
+		pEffectData:SetMagnitude( flAmount )
+		pEffectData:SetScale( 30 )
+		util.Effect( "GekkoExcrete", pEffectData )
+
+		return
+	end
+
 	local flMultiplier = math.Rand( .8, 1 ) * ( flAmount <= 10 && 1 || flAmount <= 30 && ( 30 / flAmount ) ^ .2 || 30 / ( 30 + math.max( 0, flAmount - 30 ) ^ .9 ) )
 
 	timer.Simple( 1 / flMultiplier, function()
@@ -45,7 +60,7 @@ function ENT:TauntExcrete( flAmount, MyTable, fCallback, fPreSound )
 		end
 	end )
 
-	MyTable.PlaySequenceAndWait( self, "taunt", flMultiplier, nil, function()
+	MyTable.PlaySequenceAndMove( self, "taunt", flMultiplier, nil, function()
 		fCallback()
 
 		MyTable.vaAimTargetBody = nil
@@ -65,6 +80,21 @@ function ENT:NormalExcrete( flAmount, MyTable, fCallback )
 	flAmount = math.min( flAmount || flRealAmount, flRealAmount )
 
 	if flAmount <= 0 then return end
+
+	if MyTable.m_bLastRealCrouch then
+		util.ScreenShake( self:GetPos() + self:OBBCenter(), 4, 40, 2, 4096, true )
+		// TODO: Calmer moo
+		self:EmitSound "GekkoTaunt"
+
+		MyTable.LAT_flAmount = math.Clamp( MyTable.LAT_flAmount - flAmount, 0, MyTable.LAT_flSize )
+		local pEffectData = EffectData()
+		pEffectData:SetEntity( self )
+		pEffectData:SetMagnitude( flAmount )
+		pEffectData:SetScale( 30 )
+		util.Effect( "GekkoExcrete", pEffectData )
+
+		return
+	end
 
 	local flMultiplier = math.Rand( .8, 1 ) * ( flAmount <= 10 && 1 || flAmount <= 30 && ( 30 / flAmount ) ^ .2 || 30 / ( 30 + math.max( 0, flAmount - 30 ) ^ .9 ) )
 
@@ -88,7 +118,7 @@ function ENT:NormalExcrete( flAmount, MyTable, fCallback )
 		end
 	end )
 
-	MyTable.PlaySequenceAndWait( self, "taunt", flMultiplier, nil, function()
+	MyTable.PlaySequenceAndMove( self, "taunt", flMultiplier, nil, function()
 		fCallback()
 
 		MyTable.vaAimTargetBody = nil

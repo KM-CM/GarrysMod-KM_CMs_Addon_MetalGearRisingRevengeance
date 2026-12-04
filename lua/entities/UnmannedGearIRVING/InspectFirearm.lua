@@ -59,7 +59,7 @@ RegisterSchedule( "GekkoInspectFirearm", { Execute = function( self, pSchedule, 
 
 	if !IsValid( pWeapon ) then return true end
 
-	local f = MyTable.GetStompDamageRadius( self ) * .75
+	local f = MyTable.MyCommonDistanceValue( self ) * .75
 	f = f * f
 	if self:GetPos():DistToSqr( pWeapon:GetPos() + pWeapon:OBBCenter() ) > f then
 		MyTable.MoveAlongPath( self, pPath, MyTable.flPowerWalkSpeed, 1 )
