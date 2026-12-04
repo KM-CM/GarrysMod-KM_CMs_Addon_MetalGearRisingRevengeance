@@ -125,7 +125,7 @@ function ENT:ApplyGoddamnBonesFix()
 	local vWithOffset = Vector( vMins )
 	vWithOffset[ 3 ] = vWithOffset[ 3 ] + 12
 
-	if util.TraceHull ( {
+	if self.m_bLastRealCrouch && util.TraceHull( {
 		start = self:GetPos(),
 		endpos = self:GetPos(),
 		mins = vWithOffset,
@@ -145,16 +145,21 @@ function ENT:ApplyGoddamnBonesFix()
 	local flCrouch = math.Approach( self.flBoneActuatorsCrouch, CurTime() <= self.flBoneActuatorsTime && ( bCrouch && 1 || 0 ) || 0, 2 * FrameTime() )
 	self.flBoneActuatorsCrouch = flCrouch
 
-	local vTargetMins, vTargetMaxs = LerpVector( flCrouch, vMins, self.vHullDuckMins ), LerpVector( flCrouch, self.vHullMaxs, self.vHullDuckMaxs )
-	local vCurrentMins, vCurrentMaxs = self:GetCollisionBounds()
-	if vCurrentMins != vTargetMins || vCurrentMaxs != vTargetMaxs then
-		self:SetCollisionBounds( vTargetMins, vTargetMaxs )
-
-		local flMass = self:GetPhysicsObject():GetMass()
-
-		if !IsValid( self:GetParent() ) && self:PhysicsInitShadow( false, false ) then
-			local pPhys = self:GetPhysicsObject()
-			if IsValid( pPhys ) then pPhys:SetMass( flMass ) end
+	do
+		// I guess this is a hack?
+		local flCrouch = flCrouch
+		if self.Schedule && self.Schedule.m_sName == "GekkoCharge" then flCrouch = 1 end
+		local vTargetMins, vTargetMaxs = LerpVector( flCrouch, vMins, self.vHullDuckMins ), LerpVector( flCrouch, self.vHullMaxs, self.vHullDuckMaxs )
+		local vCurrentMins, vCurrentMaxs = self:GetCollisionBounds()
+		if vCurrentMins != vTargetMins || vCurrentMaxs != vTargetMaxs then
+			self:SetCollisionBounds( vTargetMins, vTargetMaxs )
+	
+			local flMass = self:GetPhysicsObject():GetMass()
+	
+			if !IsValid( self:GetParent() ) && self:PhysicsInitShadow( false, false ) then
+				local pPhys = self:GetPhysicsObject()
+				if IsValid( pPhys ) then pPhys:SetMass( flMass ) end
+			end
 		end
 	end
 

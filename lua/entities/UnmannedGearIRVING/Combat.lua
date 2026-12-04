@@ -52,7 +52,7 @@ function ENT:DoChargeDamageInternal( pSchedule, MyTable, pTrueEnemy )
 
 	local flVelocity = GetVelocity( self ):Length()
 
-	local vMins, vMaxs = Vector( MyTable.vHullMins ), Vector( MyTable.vHullMaxs )
+	local vMins, vMaxs = Vector( MyTable.vHullDuckMins ), Vector( MyTable.vHullDuckMaxs )
 
 	vMins[ 1 ] = vMins[ 1 ] * .8
 	vMins[ 2 ] = vMins[ 2 ] * .8
@@ -61,6 +61,7 @@ function ENT:DoChargeDamageInternal( pSchedule, MyTable, pTrueEnemy )
 
 	vMins[ 3 ] = vMins[ 3 ] + 24
 
+	// TODO: Impact effects
 	local f, flNextHitSound, bStop = self:BoundingRadius(), 0
 	if util.TraceHull( {
 		start = self:GetPos(),
@@ -139,6 +140,7 @@ ENT.sChargeSchedule = "GekkoCharge"
 ENT.flChargeTimeMin = 10
 ENT.flChargeTimeMax = 20
 // Keep speeds all in one back at Server.lua
+// TODO: Don't stop after hitting first hostile
 RegisterSchedule( "GekkoCharge", {
 	Execute = function( self, pSchedule, MyTable )
 		MyTable.flOverrideBodyStiffnessThisTick = 16
