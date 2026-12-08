@@ -110,8 +110,22 @@ sound.Add {
 }
 
 sound.Add {
-	name = "KordFire",
+	name = "UnmannedGearGRADKordFire",
 	channel = CHAN_WEAPON,
+	level = 150,
+	pitch = { 90, 110 },
+	sound = {
+		"GRAD/KordFire1.wav",
+		"GRAD/KordFire2.wav",
+		"GRAD/KordFire3.wav",
+		"GRAD/KordFire4.wav",
+		"GRAD/KordFire5.wav"
+	}
+}
+
+sound.Add {
+	name = "UnmannedGearGRADKordFireAuto",
+	channel = CHAN_AUTO,
 	level = 150,
 	pitch = { 90, 110 },
 	sound = {

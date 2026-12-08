@@ -200,6 +200,8 @@ end
 ENT.flChargeTime = 0
 
 function ENT:OnLandOnGround()
+	if CurTime() <= self:GetCreationTime() + .1 then return end
+
 	if self.sCallMeInRunBehaviour == "Land" || self.sCallMeInRunBehaviour == "land" then return end
 
 	self.LAT_flAmount = self.LAT_flAmount + .3

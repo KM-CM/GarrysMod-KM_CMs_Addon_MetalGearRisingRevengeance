@@ -9,10 +9,6 @@ DEFINE_BASECLASS "BaseActor"
 if !CLASS_DESPERADO_WORLD_MARSHAL then Add_NPC_Class "CLASS_DESPERADO_WORLD_MARSHAL" end
 ENT.m_iDefaultClass = CLASS_DESPERADO_WORLD_MARSHAL
 
-local MACHINEGUN_BASE_BONE = "bone055"
-local MACHINEGUN_BONE = "bone056"
-local AUTOCANNON_BONE = "bone010"
-
 ENT.bNightVision = true
 
 ENT.vHullMins = Vector( -100, -100 )
@@ -93,7 +89,23 @@ ENT.tSequenceEvents = {
 		[ .1 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end,
 		[ .48 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end,
 		[ .65 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end,
-		[ .8 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingSetup" end,
+		[ .8 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingSetup" end
+	},
+
+	attack3 = {
+		[ 0 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingSetup" end,
+		[ .2 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end,
+		[ .5 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end,
+		[ .6 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingSetup" end,
+		[ .8 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingSetup" end
+	},
+
+	attack4 = {
+		[ 0 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingSetup" end,
+		[ .15 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end,
+		[ .65 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end,
+		[ .75 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingSetup" end,
+		[ .9 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end
 	}
 }
 
@@ -206,144 +218,6 @@ function ENT:FireCannon()
 	pShell:Spawn()
 
 	self:EmitSound "GRADCannonFire"
-end
-
-ENT.flKordStiffness = 24
-ENT.flKordDamping = 4
-
-ENT.flCannonStiffness = 16
-ENT.flCannonDamping = 4
-
-ENT.flLastCustomBodyYaw = 0
-
-function ENT:SlideSoundContext()
-	self.SOUND_bSmoothEntry = true
-end
-
-function ENT:Think( ... )
-	local pSkateLoop = self.m_pSkateLoop
-
-	if !pSkateLoop then
-		pSkateLoop = CreateSound( self, "UnmannedGearGRADSkateLoop" )
-		self:SlideSoundContext()
-		pSkateLoop:Play()
-		self:SlideSoundContext()
-		pSkateLoop:ChangeVolume( 0 )
-		self.m_pSkateLoop = pSkateLoop
-	end
-
-	local b = CurTime() <= self.flSkateTime
-	if b then
-		self:SlideSoundContext()
-		pSkateLoop:ChangeVolume( math.Approach( pSkateLoop:GetVolume(), 1, FrameTime() ) )
-		local flSlide = GetVelocity( self ):Length() / self.flTopSpeed
-		self:SlideSoundContext()
-		pSkateLoop:ChangePitch( flSlide ^ .5 * 125 )
-	else
-		self:SlideSoundContext()
-		pSkateLoop:ChangeVolume( math.Approach( pSkateLoop:GetVolume(), 0, FrameTime() ) )
-	end
-
-	local iBoneID = self:LookupBone( AUTOCANNON_BONE )
-	if iBoneID && self.aCannonAngles then
-		local vPos, aAngles = self:GetBonePosition( iBoneID )
-
-		local aDesAim
-
-		local vShoot = vPos + aAngles:Up() * 73 + aAngles:Right() * 5
-
-		local vaCannonTarget = self.vaAimTargetCannon
-		if isvector( vaCannonTarget ) then
-			aDesAim = ( vaCannonTarget - vShoot ):Angle()
-		elseif isangle( vaCannonTarget ) then
-			aDesAim = vaCannonTarget
-		else aDesAim = self:GetAngles() end
-
-		local aCurrentAngles = self:GetAngles()
-		if self.m_bInBunkerMode then
-			// I don't know why, but for some reason, this simple inversion actually works :D
-			aDesAim[ 1 ] = math.NormalizeAngle( aCurrentAngles[ 1 ] + math.Clamp( math.AngleDifference( aCurrentAngles[ 1 ], aDesAim[ 1 ] ), -60, 60 ) )
-			aDesAim[ 2 ] = math.NormalizeAngle( aCurrentAngles[ 2 ] + math.Clamp( math.AngleDifference( aCurrentAngles[ 2 ], aDesAim[ 2 ] ), -60, 60 ) )
-		else
-			aDesAim[ 1 ] = math.NormalizeAngle( aCurrentAngles[ 1 ] + math.Clamp( math.AngleDifference( aDesAim[ 1 ], aCurrentAngles[ 1 ] ), -60, 60 ) )
-			aDesAim[ 2 ] = math.NormalizeAngle( aCurrentAngles[ 2 ] + math.Clamp( math.AngleDifference( aDesAim[ 2 ], aCurrentAngles[ 2 ] ), -60, 60 ) )
-		end
-
-		local aCannonAngles = self.aCannonAngles
-		aCurrentAngles:Add( aCannonAngles )
-
-		local vCannonVelocity = self.vCannonVelocity
-		vCannonVelocity:Add( Vector(
-			math.AngleDifference( aDesAim[ 1 ], aCurrentAngles[ 1 ] ),
-			math.AngleDifference( aDesAim[ 2 ], aCurrentAngles[ 2 ] )
-		) * self.flCannonStiffness * FrameTime() )
-		vCannonVelocity:Mul( math.exp( -self.flCannonDamping * FrameTime() ) )
-
-		aCannonAngles[ 1 ] = aCannonAngles[ 1 ] + vCannonVelocity[ 1 ] * FrameTime()
-		aCannonAngles[ 2 ] = aCannonAngles[ 2 ] + vCannonVelocity[ 2 ] * FrameTime()
-
-		self:ManipulateBoneAngles( iBoneID, Angle( aCannonAngles[ 2 ], 0, aCannonAngles[ 1 ] ) )
-	end
-
-	if self.aKordAngles then
-		local iBoneID = self:LookupBone( MACHINEGUN_BONE )
-
-		local vPos, aAngles = self:GetBonePosition( iBoneID )
-
-		local aDesAim
-
-		local vShoot = vPos + aAngles:Up() * 57 - aAngles:Right() * 3.1
-
-		local vaKordTarget = self.vaAimTargetKord
-		if isvector( vaKordTarget ) then
-			aDesAim = ( vaKordTarget - vShoot ):Angle()
-		elseif isangle( vaKordTarget ) then
-			aDesAim = vaKordTarget
-		else aDesAim = self:GetAngles() end
-
-		local aCurrentAngles = self:GetAngles()
-		aDesAim[ 1 ] = math.NormalizeAngle( aCurrentAngles[ 1 ] + math.Clamp( math.AngleDifference( aDesAim[ 1 ], aCurrentAngles[ 1 ] ), -45, 45 ) )
-
-		local aKordAngles = self.aKordAngles
-		aCurrentAngles:Add( aKordAngles )
-
-		local vKordVelocity = self.vKordVelocity
-		vKordVelocity:Add( Vector(
-			math.AngleDifference( aDesAim[ 1 ], aCurrentAngles[ 1 ] ),
-			math.AngleDifference( aDesAim[ 2 ], aCurrentAngles[ 2 ] )
-		) * self.flKordStiffness * FrameTime() )
-		vKordVelocity:Mul( math.exp( -self.flKordDamping * FrameTime() ) )
-
-		aKordAngles[ 1 ] = aKordAngles[ 1 ] + vKordVelocity[ 1 ] * FrameTime()
-		aKordAngles[ 2 ] = aKordAngles[ 2 ] + vKordVelocity[ 2 ] * FrameTime()
-
-		if self:HasSkill "UnmannedGearGRAD.Kord.TactileLaser" then
-			local tr = util.TraceLine {
-				start = vShoot,
-				endpos = vShoot + aAngles:Up() * 999999,
-				filter = self,
-				mask = MASK_OPAQUE_AND_NPCS
-			}
-			local pEntity = tr.Entity
-			if IsValid( pEntity ) && self:UpdateMemory( pEntity ) == "Hostile" then self:FireKord() end
-		end
-
-		self:SetKordAngles( self:GetAngles() + Angle( aKordAngles[ 1 ], aKordAngles[ 2 ] ) )
-
-		self:ManipulateBoneAngles( self:LookupBone( MACHINEGUN_BASE_BONE ), Angle( aKordAngles[ 2 ] ) )
-		self:ManipulateBoneAngles( iBoneID, Angle( 0, 0, aKordAngles[ 1 ] ) )
-	end
-
-	return BaseClass.Think( self, ... )
-end
-
-function ENT:CanFireKord( pEnemy, pTrueEnemy, MyTable )
-	local iBoneID = self:LookupBone( MACHINEGUN_BONE )
-	if !iBoneID then return end
-
-	local vPos, aAngles = self:GetBonePosition( iBoneID )
-
-	return MyTable.CanAttackCustom( self, pEnemy, pTrueEnemy, MyTable, nil, aAngles:Up(), vPos + aAngles:Up() * 80 - aAngles:Right() * 17, .17, .17 )
 end
 
 function ENT:CanFireCannon( pEnemy, pTrueEnemy, MyTable )
@@ -644,3 +518,4 @@ end
 
 include "Locomotion.lua"
 include "OrdinaryMelees.lua"
+include "Weapons.lua"

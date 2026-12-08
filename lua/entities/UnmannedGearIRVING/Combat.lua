@@ -343,7 +343,7 @@ RegisterSchedule( "GekkoAttackRoundhouse", { Execute = function( self, pSchedule
 	vMins[ 2 ] = vMins[ 2 ] * 2
 	vMaxs[ 1 ] = vMaxs[ 1 ] * 2
 	vMaxs[ 2 ] = vMaxs[ 2 ] * 2
-	vMins[ 1 ] = vMins[ 1 ] + 24
+	vMins[ 3 ] = vMins[ 3 ] + 24
 
 	MyTable.MELEE_fvMins = function() return vMins end
 	MyTable.MELEE_fvMaxs = function() return vMaxs end
@@ -521,7 +521,7 @@ RegisterSchedule( "GekkoAttackStraight", { Execute = function( self, pSchedule, 
 	vMins[ 2 ] = vMins[ 2 ] * 2
 	vMaxs[ 1 ] = vMaxs[ 1 ] * 2
 	vMaxs[ 2 ] = vMaxs[ 2 ] * 2
-	vMins[ 1 ] = vMins[ 1 ] + 24
+	vMins[ 3 ] = vMins[ 3 ] + 24
 
 	MyTable.MELEE_fvMins = function() return vMins end
 	MyTable.MELEE_fvMaxs = function() return vMaxs end
@@ -842,11 +842,18 @@ function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 	local dDirection = ( pEnemy:GetPos() + pEnemy:OBBCenter() - self:GetPos() ):GetNormalized()
 
 	local dFlat = Vector( dDirection )
+	dFlat[ 3 ] = 0
+	dFlat:Normalize()
 	if dFlat:Dot( self:GetForward() ) <= 0 then return end
 
 	local sDesiredAttack = MyTable.sDesiredAttack
 
 	local flDistance = MyTable.MyCommonDistanceValue( self ) * ( sDesiredAttack == "GekkoAttackRoundhouse" && 1.25 || 2.5 )
+
+	local vEnemyVelocity = GetVelocity( pEnemy )
+	local dEnemyVelocity = vEnemyVelocity:GetNormalized()
+	local flDot = dEnemyVelocity:Dot( dDirection )
+	if flDot > -.5 then flDistance = flDistance - math.Remap( flDot, -.5, 1, 0, 1 ) * vEnemyVelocity:Length() end
 
 	local bHit
 

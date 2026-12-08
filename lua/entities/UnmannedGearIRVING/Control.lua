@@ -103,7 +103,7 @@ function ENT:HandleControl( MyTable, pController )
 			vMins[ 2 ] = vMins[ 2 ] * 2
 			vMaxs[ 1 ] = vMaxs[ 1 ] * 2
 			vMaxs[ 2 ] = vMaxs[ 2 ] * 2
-			vMins[ 1 ] = vMins[ 1 ] + 24
+			vMins[ 3 ] = vMins[ 3 ] + 24
 
 			MyTable.MELEE_fvMins = function() return vMins end
 			MyTable.MELEE_fvMaxs = function() return vMaxs end
