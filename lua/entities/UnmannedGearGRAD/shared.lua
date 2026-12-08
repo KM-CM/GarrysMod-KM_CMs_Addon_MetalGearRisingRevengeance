@@ -79,7 +79,7 @@ sound.Add {
 }
 
 sound.Add {
-	name = "UnmannedGearGRADMelee",
+	name = "UnmannedGearGRADWhoosh",
 	channel = CHAN_STATIC,
 	level = 120,
 	pitch = { 70, 130 },
@@ -93,7 +93,7 @@ sound.Add {
 	name = "UnmannedGearGRADImpact",
 	channel = CHAN_STATIC,
 	level = 120,
-	pitch = { 70, 130 },
+	pitch = { 90, 130 },
 	sound = {
 		"GRAD/ShieldHit1.wav",
 		"GRAD/ShieldHit2.wav",

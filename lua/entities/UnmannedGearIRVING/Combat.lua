@@ -511,7 +511,7 @@ RegisterSchedule( "GekkoAttackStraight", { Execute = function( self, pSchedule, 
 	MyTable.MELEE_flEnd = CurTime() + self:SequenceDuration( sWarmupSequence ) / flWarmupMultiplier + self:SequenceDuration( sSequence ) / flMultiplier
 	MyTable.MELEE_flDamage = 4096 / flMultiplier
 	MyTable.MELEE_fvStart = function( self ) return self:GetPos() end
-	MyTable.MELEE_fvEnd = function( self ) return self:GetPos() + self:GetForward() * 80 end
+	MyTable.MELEE_fvEnd = function( self ) return self:GetPos() + self:GetForward() * 200 end
 
 	local vMins, vMaxs = Vector( MyTable.vHullMins ), Vector( MyTable.vHullMaxs )
 	local flModelScale = self:GetModelScale()
@@ -554,7 +554,7 @@ RegisterSchedule( "GekkoAttackStraight", { Execute = function( self, pSchedule, 
 		if !IsValid( self ) then return end
 		if util.TraceHull( {
 			start = self:GetPos(),
-			endpos = self:GetPos() + self:GetForward() * 180 * flModelScale,
+			endpos = self:GetPos() + self:GetForward() * 200 * flModelScale,
 			mins = vMins,
 			maxs = vMaxs,
 			filter = function( pEntity )
@@ -835,8 +835,7 @@ ENT.flDesiredAttackTime = -1
 // This is hacky as fuck lol
 function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 	if CurTime() > MyTable.flDesiredAttackTime then
-		local i = math.random( 3 )
-		MyTable.sDesiredAttack = i == 1 && "GekkoStomp" || i == 2 && "GekkoAttackRoundhouse" || "GekkoAttackStraight"
+		MyTable.sDesiredAttack = math.random( 4 ) == 1 && "GekkoStomp" || math.random( 2 ) == 1 && "GekkoAttackRoundhouse" || "GekkoAttackStraight"
 		MyTable.flDesiredAttackTime = CurTime() + math.random() * math.random() * 16
 	end
 

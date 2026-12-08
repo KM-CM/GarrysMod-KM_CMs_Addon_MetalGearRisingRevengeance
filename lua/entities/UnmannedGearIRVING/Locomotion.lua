@@ -113,12 +113,14 @@ ENT.flBoneActuatorsCrouch = 0
 local vTemp = Vector()
 local aTemp = Angle()
 
-function ENT:Crouching() return self.m_bCrouch end
-function ENT:SetCrouchTarget( flTarget ) self.m_bCrouch = flTarget <= .5 end
-function ENT:GetCrouchTarget() return self.m_bCrouch && 1 || 0 end
+ENT.m_flCrouchTarget = 1
+
+function ENT:Crouching() return self.m_flCrouchTarget end
+function ENT:SetCrouchTarget( flTarget ) self.m_flCrouchTarget = flTarget end
+function ENT:GetCrouchTarget() return self.m_flCrouchTarget end
 
 function ENT:ApplyGoddamnBonesFix()
-	local bCrouch = self.m_bCrouch
+	local flCrouchTarget = self.m_flCrouchTarget
 
 	local vMins = self.vHullMins
 
@@ -135,14 +137,14 @@ function ENT:ApplyGoddamnBonesFix()
 			return true
 		end,
 		mask = MASK_SOLID
-	} ).Hit then bCrouch = true end
+	} ).Hit then flCrouchTarget = 0 end
 
-	self.m_bLastRealCrouch = bCrouch
+	self.m_bLastRealCrouch = flCrouchTarget < 1
 
-	local flStand = math.Approach( self.flBoneActuatorsStand, CurTime() <= self.flBoneActuatorsTime && ( bCrouch && 0 || 1 ) || 0, 2 * FrameTime() )
+	local flStand = math.Approach( self.flBoneActuatorsStand, CurTime() <= self.flBoneActuatorsTime && flCrouchTarget || 0, 2 * FrameTime() )
 	self.flBoneActuatorsStand = flStand
 
-	local flCrouch = math.Approach( self.flBoneActuatorsCrouch, CurTime() <= self.flBoneActuatorsTime && ( bCrouch && 1 || 0 ) || 0, 2 * FrameTime() )
+	local flCrouch = math.Approach( self.flBoneActuatorsCrouch, CurTime() <= self.flBoneActuatorsTime && ( 1 - flCrouchTarget ) || 0, 2 * FrameTime() )
 	self.flBoneActuatorsCrouch = flCrouch
 
 	do

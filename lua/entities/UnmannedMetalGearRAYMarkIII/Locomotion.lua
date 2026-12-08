@@ -32,7 +32,7 @@ function ENT:MoveAlongPath( pPath, flSpeed, _, tFilter )
 
 	pLocomotion:SetJumpHeight( self.flJumpHeight )
 
-	if self:IsOnGround() then self:DoRootMotion( "walk", flSpeed ) end
+	if self:IsOnGround() then self:DoRootMotion( "walk", flSpeed, nil, nil, self:GetCrouchTarget() ) end
 
 	self:GroundMovement( pPath, tFilter )
 end

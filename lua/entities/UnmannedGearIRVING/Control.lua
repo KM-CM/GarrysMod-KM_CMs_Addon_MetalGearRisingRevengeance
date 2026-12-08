@@ -125,7 +125,7 @@ function ENT:HandleControl( MyTable, pController )
 				if !IsValid( self ) then return end
 				if util.TraceHull( {
 					start = self:GetPos(),
-					endpos = self:GetPos() + self:GetForward() * 180 * flModelScale,
+					endpos = self:GetPos() + self:GetForward() * 200 * flModelScale,
 					mins = vMins,
 					maxs = vMaxs,
 					filter = function( pEntity )

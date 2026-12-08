@@ -1,5 +1,8 @@
 // NOTE: We desperately need to rely on more than just UnmannedGearGRAD.Kord.TactileLaser!
 // But I didn't code those bone helpers into the base yet, so yeah...
+// TODO: I did now so MAKE THIS SOMETIME
+
+// TODO: Remake all the weapons up to standard!
 
 DEFINE_BASECLASS "BaseActor"
 
@@ -21,10 +24,6 @@ ENT.bCannotCarryWeapons = true
 
 ENT.flVisionYaw = 90
 ENT.flVisionPitch = 60
-
-ENT.m_sIdleSequence = "idle"
-
-ENT.bSkater = true
 
 local util_ScreenShake = util.ScreenShake
 
@@ -87,19 +86,22 @@ ENT.tSequenceEvents = {
 			self:EmitSound "UnmannedGearGRADWalkShift"
 			self:EmitSound "UnmannedGearGRADWalkMetal"
 		end,
+	},
+
+	attack1 = {
+		[ 0 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingSetup" end,
+		[ .1 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end,
+		[ .48 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end,
+		[ .65 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end,
+		[ .8 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingSetup" end,
 	}
 }
 
 function ENT:GrantDefaultSkills()
 	local MyTable = BaseClass.GrantDefaultSkills( self )
 	if !MyTable then return end
-	MyTable.GrantSkill( self, "UnmannedGearGRAD.TransformIntoBunker", MyTable )
-	MyTable.GrantSkill( self, "UnmannedGearGRAD.AimPose", MyTable )
 	MyTable.GrantSkill( self, "UnmannedGearGRAD.Kord.TactileLaser", MyTable )
 end
-
-ENT.flBodyStiffness = 4
-ENT.flBodyDamping = 12
 
 function ENT:Initialize()
 	self:SetModel "models/dughoo/mgrr2025/grad.mdl"
@@ -127,42 +129,6 @@ end
 function ENT:OnKilled( ... )
 	if BaseClass.OnKilled( self, ... ) then return end
 	self:Remove()
-end
-
-ENT.flTopSpeed = 1750
-ENT.flJogSpeed = ENT.flTopSpeed
-ENT.flWalkSpeed = 100
-
-ENT.flSkateTime = 0
-
-function ENT:MoveAlongPath( pPath, flSpeed, _, tFilter )
-	local vVelocity = GetVelocity( self )
-	local f = vVelocity:Length()
-	local bWalking = flSpeed <= ( self.flWalkSpeed * 1.1 )
-	if !bWalking then
-		local pLocomotion = self.loco
-		pLocomotion:SetDesiredSpeed( flSpeed )
-		local flAccelDecel = self.flTopSpeed * .5
-		pLocomotion:SetAcceleration( flAccelDecel )
-		pLocomotion:SetDeceleration( flAccelDecel )
-		pLocomotion:SetJumpHeight( 0 )
-	end
-	if !bWalking && ( f <= 12 || !self:IsOnGround() ) then self:PromoteSequence( self.m_sIdleSequence )
-	elseif bWalking then
-		self:DoRootMotion( "walk_f", flSpeed )
-	else
-		self.flSkateTime = CurTime() + .1
-		self:PromoteSequence( self.m_sIdleSequence )
-		// These loop badly, causing shakes... yeah
-		//	vVelocity[ 3 ] = 0
-		//	vVelocity:Normalize()
-		//	local flDifference = math.AngleDifference( self:GetAngles()[ 3 ], vVelocity:Angle()[ 3 ] )
-		//	if flDifference >= -45 || flDifference <= 45 then self:PromoteSequence "dash_f"
-		//	elseif flDifference >= -135 || flDifference < 0 then self:PromoteSequence "dash_l"
-		//	elseif flDifference <= 135 || flDifference > 0 then self:PromoteSequence "dash_r"
-		//	else self:PromoteSequence "dash_b" end
-	end
-	self:GroundMovement( pPath, tFilter )
 end
 
 ENT.flNextMachineGunShot = 0
@@ -250,22 +216,31 @@ ENT.flCannonDamping = 4
 
 ENT.flLastCustomBodyYaw = 0
 
+function ENT:SlideSoundContext()
+	self.SOUND_bSmoothEntry = true
+end
+
 function ENT:Think( ... )
 	local pSkateLoop = self.m_pSkateLoop
 
 	if !pSkateLoop then
 		pSkateLoop = CreateSound( self, "UnmannedGearGRADSkateLoop" )
+		self:SlideSoundContext()
 		pSkateLoop:Play()
+		self:SlideSoundContext()
 		pSkateLoop:ChangeVolume( 0 )
 		self.m_pSkateLoop = pSkateLoop
 	end
 
 	local b = CurTime() <= self.flSkateTime
 	if b then
+		self:SlideSoundContext()
 		pSkateLoop:ChangeVolume( math.Approach( pSkateLoop:GetVolume(), 1, FrameTime() ) )
 		local flSlide = GetVelocity( self ):Length() / self.flTopSpeed
+		self:SlideSoundContext()
 		pSkateLoop:ChangePitch( flSlide ^ .5 * 125 )
 	else
+		self:SlideSoundContext()
 		pSkateLoop:ChangeVolume( math.Approach( pSkateLoop:GetVolume(), 0, FrameTime() ) )
 	end
 
@@ -389,9 +364,7 @@ end
 
 function ENT:Stand() self.loco:SetJumpHeight( 0 ) BaseClass.Stand( self ) end
 
-// TODO: Rework this into the new SkatePlatformMelee and use that instead
-
-ENT.m_sDefaultCombatSchedule = "UnmannedGearGRADCombat"
+ENT.m_sDefaultCombatSchedule = "SkatePlatform"
 
 RegisterSchedule( "UnmannedGearGRADCombat", { Execute = function( self, pSchedule, MyTable )
 	if table.IsEmpty( MyTable.tBullseyes ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
@@ -607,7 +580,7 @@ RegisterSchedule( "GRADBunker", {
 			timer.Simple( .8 / flMultiplier, function()
 				if !IsValid( self ) then return end
 				local bHit
-				self:EmitSound "UnmannedGearGRADMelee"
+				self:EmitSound "UnmannedGearGRADWhoosh"
 				if util.TraceHull( {
 					start = self:GetPos() + self:GetForward() * 160 - self:GetRight() * 96,
 					endpos = self:GetPos() + self:GetForward() * 160 + self:GetRight() * 96,
@@ -668,3 +641,6 @@ function ENT:OnTakeDamage( dDamage )
 	dDamage:ScaleDamage( math.Remap( dDamage:GetDamage(), 0, self:Health(), .1, 1 / 3 ) )
 	BaseClass.OnTakeDamage( self, dDamage )
 end
+
+include "Locomotion.lua"
+include "OrdinaryMelees.lua"

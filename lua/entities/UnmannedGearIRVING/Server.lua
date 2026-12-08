@@ -10,6 +10,8 @@ ENT.bCannotCarryWeapons = true
 ENT.flVisionYaw = 120
 ENT.flVisionPitch = 80
 
+ENT.bILoveToInspectTheGround = true
+
 local util_ScreenShake = util.ScreenShake
 
 NOT_A_VOICELINE[ "Gekko/StepA.wav" ] = true
@@ -273,7 +275,7 @@ ENT.flHeadDamping = 14
 ENT.m_flTargetChirpVolume = 0
 
 function ENT:ChirpSoundContext()
-	self.SOUND_CONTEXT_sContext = "Cicada"
+	self.SOUND_CONTEXT_pContext = { Cicada = true }
 	self.SOUND_CONTEXT_bUnableToPinpointLocation = true
 	self.SOUND_bSmoothEntry = true
 end
@@ -435,9 +437,10 @@ function ENT:OnKilled( ... )
 	end )
 end
 
-function ENT:Stand()
+function ENT:Stand( flHeight )
 	if self:IsOnGround() then self.flBoneActuatorsTime = math.max( self.flBoneActuatorsTime, CurTime() + .2 ) end
 	self.loco:SetJumpHeight( self.flJumpHeight )
+	self:SetCrouchTarget( flHeight || 1 )
 	BaseClass.Stand( self )
 end
 
