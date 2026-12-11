@@ -54,7 +54,7 @@ sound.Add {
 sound.Add {
 	name = "UnmannedGearGRADWalkShift",
 	channel = CHAN_STATIC,
-	level = 80,
+	level = 110,
 	pitch = { 80, 120 },
 	sound = {
 		"GRAD/Shift1.wav",
@@ -67,7 +67,7 @@ sound.Add {
 sound.Add {
 	name = "UnmannedGearGRADWalkMetal",
 	channel = CHAN_STATIC,
-	level = 80,
+	level = 110,
 	pitch = { 80, 120 },
 	sound = {
 		"GRAD/Metal1.wav",

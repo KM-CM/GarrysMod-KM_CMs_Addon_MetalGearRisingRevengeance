@@ -15,46 +15,41 @@ ENT.vHullDuckMaxs = Vector( 20, 20, 95 )
 function ENT:ForceTurnAroundLeft( MyTable )
 	MyTable.flBoneActuatorsTime = 0
 	MyTable.AnimationSystemHalt( self, MyTable )
-	local f = -math.Rand( .8, 1.2 )
 	MyTable.PlaySequenceAndMove( self, "turn_b", -math.Rand( .75, 1 ), nil, function()
 		MyTable.vaAimTargetBody = nil
 		MyTable.Look( self, MyTable )
 		MyTable.HandleTurning( self, MyTable )
-	end, nil, f, f )
+	end )
 end
 
 function ENT:ForceTurnAroundRight( MyTable )
 	MyTable.flBoneActuatorsTime = 0
 	MyTable.AnimationSystemHalt( self, MyTable )
-	local f = math.Rand( .8, 1.2 )
 	MyTable.PlaySequenceAndMove( self, "turn_b", math.Rand( .75, 1 ), nil, function()
 		MyTable.vaAimTargetBody = nil
 		MyTable.Look( self, MyTable )
 		MyTable.HandleTurning( self, MyTable )
-	end, nil, f, f )
+	end )
 end
 
 function ENT:ForceTurnLeft( MyTable )
 	MyTable.flBoneActuatorsTime = 0
 	MyTable.AnimationSystemHalt( self, MyTable )
-	local f = math.Rand( .8, 1.2 )
 	MyTable.PlaySequenceAndMove( self, "turn_l", math.Rand( .75, 1 ), nil, function()
 		MyTable.vaAimTargetBody = nil
 		MyTable.Look( self, MyTable )
 		MyTable.HandleTurning( self, MyTable )
-	end, nil, f, f )
+	end )
 end
 
 function ENT:ForceTurnRight( MyTable )
-	local f = math.Rand( .75, 1 )
 	MyTable.flBoneActuatorsTime = 0
 	MyTable.AnimationSystemHalt( self, MyTable )
-	local f = math.Rand( .8, 1.2 )
 	MyTable.PlaySequenceAndMove( self, "turn_r", math.Rand( .75, 1 ), nil, function()
 		MyTable.vaAimTargetBody = nil
 		MyTable.Look( self, MyTable )
 		MyTable.HandleTurning( self, MyTable )
-	end, nil, f, f )
+	end )
 end
 
 ENT.flTopSpeed = 512

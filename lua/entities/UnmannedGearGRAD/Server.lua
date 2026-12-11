@@ -33,12 +33,10 @@ ENT.tSequenceEvents = {
 		[ .4 ] = function( self )
 			self:EmitSound "UnmannedGearGRADTransformingSetup"
 			self:EmitSound "UnmannedGearGRADTransformingMetal"
-			util_ScreenShake( self:GetPos() + self:OBBCenter(), 4, 1, 1, 4096, true )
 		end,
 		[ .46 ] = function( self )
 			self:EmitSound "UnmannedGearGRADTransformingShift"
 			self:EmitSound "UnmannedGearGRADTransformingMetal"
-			util_ScreenShake( self:GetPos() + self:OBBCenter(), 4, 1, 1, 4096, true )
 		end,
 		[ .5 ] = function( self )
 			self:EmitSound "UnmannedGearGRADTransformingShift"
@@ -47,7 +45,6 @@ ENT.tSequenceEvents = {
 			self:EmitSound "UnmannedGearGRADTransformingShift"
 		end,
 		[ .85 ] = function( self )
-			util_ScreenShake( self:GetPos() + self:OBBCenter(), 6, 1, 1, 4096, true )
 			self:EmitSound "UnmannedGearGRADTransformingMetal"
 		end
 	},
@@ -106,7 +103,38 @@ ENT.tSequenceEvents = {
 		[ .65 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end,
 		[ .75 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingSetup" end,
 		[ .9 ] = function( self ) self:EmitSound "UnmannedGearGRADTransformingShift" end
-	}
+	},
+
+	attack_legspin_start = {
+		[ .25 ] = function( self )
+			self:EmitSound "UnmannedGearGRADTransformingSetup"
+		end,
+
+		[ .7 ] = function( self )
+			self:EmitSound "UnmannedGearGRADWhoosh"
+		end,
+	},
+
+	attack_legspin = {
+		[ .3 ] = function( self )
+			self:EmitSound "UnmannedGearGRADWhoosh"
+		end,
+	},
+
+	attack_legspin_end = {
+		[ 0 ] = function( self )
+			self:EmitSound "UnmannedGearGRADTransformingWhoosh"
+		end,
+
+		[ .05 ] = function( self )
+			self:EmitSound "UnmannedGearGRADTransformingSetup"
+		end,
+
+		[ .65 ] = function( self )
+			self:EmitSound "UnmannedGearGRADWalkShift"
+			self:EmitSound "UnmannedGearGRADWalkMetal"
+		end
+	},
 }
 
 function ENT:GrantDefaultSkills()
@@ -143,93 +171,6 @@ function ENT:OnKilled( ... )
 	self:Remove()
 end
 
-ENT.flNextMachineGunShot = 0
-
-function ENT:FireKord()
-	if CurTime() <= self.flNextMachineGunShot then return end
-	self.flNextMachineGunShot = CurTime() + .08
-
-	local iBoneID = self:LookupBone( MACHINEGUN_BONE )
-	if !iBoneID then return end
-
-	local vPos, aAngles = self:GetBonePosition( iBoneID )
-
-	local dShoot = aAngles:Up()
-	local vShoot = vPos + aAngles:Up() * 57 - aAngles:Right() * 3.1
-
-	local pEffectData = EffectData()
-
-	pEffectData:SetEntity( self )
-	pEffectData:SetMaterialIndex( 0 )
-
-	pEffectData:SetOrigin( vShoot )
-	pEffectData:SetStart( vShoot )
-	pEffectData:SetNormal( dShoot )
-	pEffectData:SetAngles( dShoot:Angle() )
-	pEffectData:SetMagnitude( 1 / ( .08 * math.Rand( .75, 1.25 ) ) )
-
-	util.Effect( "MuzzleFlashGeneric", pEffectData )
-
-	self:FireBullets {
-		Attacker = self,
-		Src = vShoot,
-		Dir = dShoot,
-		Tracer = 1,
-		Spread = Vector( .17 / 90, .17 / 90 ),
-		Damage = 150,
-		Num = 1,
-		Force = 1
-	}
-
-	self:EmitSound "KordFire"
-end
-
-ENT.flNextCannonShot = 0
-
-function ENT:FireCannon()
-	if CurTime() <= self.flNextCannonShot then return end
-	self.flNextCannonShot = CurTime() + 1 / 3
-
-	local iBoneID = self:LookupBone( AUTOCANNON_BONE )
-	if !iBoneID then return end
-
-	local vPos, aAngles = self:GetBonePosition( iBoneID )
-
-	local dShoot = aAngles:Up()
-	local aShoot = dShoot:Angle()
-
-	dShoot = ( aShoot:Forward() + ( math.Rand( -.5, .5 ) + math.Rand( -.5, .5 ) ) * .012 * aShoot:Right() + ( math.Rand( -.5, .5 ) + math.Rand( -.5, .5 ) ) * .012 * aShoot:Up() ):GetNormalized()
-	aShoot = dShoot:Angle()
-
-	local vShoot = vPos + aAngles:Up() * 73 + aAngles:Right() * 5
-
-	local pEffectData = EffectData()
-	pEffectData:SetEntity( self )
-	pEffectData:SetOrigin( vShoot )
-	pEffectData:SetStart( vShoot )
-	pEffectData:SetNormal( dShoot )
-	pEffectData:SetAngles( dShoot:Angle() )
-	util.Effect( "UnmannedGearGRAD76MMMuzzleFlash", pEffectData )
-
-	local pShell = ents.Create "UnmannedGearGRAD76MMShell"
-	pShell:SetPos( vShoot )
-	pShell:SetAngles( aShoot )
-	pShell:SetOwner( self )
-	pShell:Spawn()
-
-	self:EmitSound "GRADCannonFire"
-end
-
-function ENT:CanFireCannon( pEnemy, pTrueEnemy, MyTable )
-	local iBoneID = self:LookupBone( AUTOCANNON_BONE )
-	if !iBoneID then return end
-
-	local vPos, aAngles = self:GetBonePosition( iBoneID )
-
-	// TODO: Implement CanAttackCustomRadius
-	return MyTable.CanAttackCustom( self, pEnemy, pTrueEnemy, MyTable, nil, aAngles:Up(), vPos + aAngles:Up() * 73 + aAngles:Right() * 5, .12, .12 )
-end
-
 function ENT:OnRemove()
 	local p = self.m_pSkateLoop
 	if p then p:Stop() self.m_pSkateLoop = nil end
@@ -240,145 +181,6 @@ function ENT:Stand() self.loco:SetJumpHeight( 0 ) BaseClass.Stand( self ) end
 
 ENT.m_sDefaultCombatSchedule = "SkatePlatform"
 
-RegisterSchedule( "UnmannedGearGRADCombat", { Execute = function( self, pSchedule, MyTable )
-	if table.IsEmpty( MyTable.tBullseyes ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
-
-	local pEnemy = MyTable.Enemy
-	if !IsValid( pEnemy ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
-
-	local pEnemy, pTrueEnemy = MyTable.SetupEnemy( self, pEnemy )
-
-	MyTable.vaAimTargetKord = pEnemy:GetPos() + pEnemy:OBBCenter()
-	MyTable.vaAimTargetCannon = MyTable.vaAimTargetKord
-
-	local f = self:BoundingRadius()
-	f = f * f
-
-	local v = self:GetPos()
-	if pEnemy.__ACTOR_BULLSEYE__ && v:DistToSqr( pEnemy:NearestPoint( v ) ) <= f && ( pEnemy == pTrueEnemy || pTrueEnemy:NearestPoint( pEnemy:GetPos() ):DistToSqr( pEnemy:GetPos() ) > f ) then
-		self:ReportPositionAsClear( pEnemy:GetPos() )
-		return
-	end
-
-	if self:Visible( pEnemy ) && !MyTable.UpdatePursuitSenses( self, pEnemy, pTrueEnemy, MyTable ) && math.random( 2 ) == 1 then
-		MyTable.SetSchedule( self, "GRADCombatWalk", MyTable )
-	else MyTable.SetSchedule( self, "GRADSlideToMelee", MyTable ) end
-end } )
-
-RegisterSchedule( "GRADSlideToMelee", { Execute = function( self, pSchedule, MyTable )
-	if table.IsEmpty( MyTable.tBullseyes ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
-
-	local pEnemy = MyTable.Enemy
-	if !IsValid( pEnemy ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
-
-	local pEnemy, pTrueEnemy = MyTable.SetupEnemy( self, pEnemy )
-
-	MyTable.vaAimTargetKord = pEnemy:GetPos() + pEnemy:OBBCenter()
-	MyTable.vaAimTargetCannon = MyTable.vaAimTargetKord
-
-	local f = self:BoundingRadius()
-	f = f * f
-
-	local v = self:GetPos()
-	if pEnemy.__ACTOR_BULLSEYE__ && v:DistToSqr( pEnemy:NearestPoint( v ) ) <= f && ( pEnemy == pTrueEnemy || pTrueEnemy:NearestPoint( pEnemy:GetPos() ):DistToSqr( pEnemy:GetPos() ) > f ) then
-		self:ReportPositionAsClear( pEnemy:GetPos() )
-		return
-	end
-
-	local pEnemyPath = MyTable.pEnemyPath
-	if !pEnemyPath then pEnemyPath = Path "Follow" MyTable.pEnemyPath = pEnemyPath end
-	if LevelOfDetail( pSchedule, "flNextRePath" ) then MyTable.ComputeFlankPath( self, pEnemyPath, pEnemy, MyTable ) end
-
-	MyTable.MoveAlongPath( self, pEnemyPath, MyTable.flTopSpeed )
-
-	if self:Visible( pEnemy ) then
-		MyTable.vaAimTargetBody = pEnemy:GetPos() + pEnemy:OBBCenter()
-	else
-		local pGoal = pEnemyPath:GetCurrentGoal()
-		if pGoal then MyTable.vaAimTargetBody = ( pGoal.pos - self:GetPos() ):Angle() end
-	end
-
-
-	MyTable.flWeaponPrimaryVolleyTimeMin = 0
-	MyTable.flWeaponPrimaryVolleyTimeMax = 2
-
-	MyTable.flWeaponPrimaryVolleyBreakMin = 0
-	MyTable.flWeaponPrimaryVolleyBreakMax = 1
-
-	if MyTable.WeaponPrimaryVolleyContainer( self, "Kord", true, MyTable ) && MyTable.CanFireKord( self, pEnemy, pTrueEnemy, MyTable ) then MyTable.FireKord( self, MyTable ) end
-
-
-	MyTable.flWeaponPrimaryVolleyTimeMin = 0
-	MyTable.flWeaponPrimaryVolleyTimeMax = 4
-
-	MyTable.flWeaponPrimaryVolleyBreakMin = 0
-	MyTable.flWeaponPrimaryVolleyBreakMax = 6
-
-	MyTable.flWeaponPrimaryVolleyNonAutomaticDelayMin = 0
-	MyTable.flWeaponPrimaryVolleyNonAutomaticDelayMax = 2
-
-	if MyTable.WeaponPrimaryVolleyContainer( self, "Cannon", nil, MyTable ) && MyTable.CanFireCannon( self, pEnemy, pTrueEnemy, MyTable ) then MyTable.FireCannon( self, MyTable ) end
-
-	if !MyTable.UpdatePursuitSenses( self, pEnemy, pTrueEnemy, MyTable ) && self:Visible( pEnemy ) && math.random() <= .2 * FrameTime() then
-		MyTable.SetSchedule( self, "GRADCombatWalk", MyTable )
-	end
-end } )
-
-RegisterSchedule( "GRADCombatWalk", { Execute = function( self, pSchedule, MyTable )
-	if table.IsEmpty( MyTable.tBullseyes ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
-
-	local pEnemy = MyTable.Enemy
-	if !IsValid( pEnemy ) then MyTable.AlertGotAllEnemies( self, MyTable ) return true end
-
-	local pEnemy, pTrueEnemy = MyTable.SetupEnemy( self, pEnemy )
-
-	MyTable.vaAimTargetKord = pEnemy:GetPos() + pEnemy:OBBCenter()
-	MyTable.vaAimTargetCannon = MyTable.vaAimTargetKord
-
-	local f = self:BoundingRadius()
-	f = f * f
-
-	local v = self:GetPos()
-	if pEnemy.__ACTOR_BULLSEYE__ && v:DistToSqr( pEnemy:NearestPoint( v ) ) <= f && ( pEnemy == pTrueEnemy || pTrueEnemy:NearestPoint( pEnemy:GetPos() ):DistToSqr( pEnemy:GetPos() ) > f ) then
-		self:ReportPositionAsClear( pEnemy:GetPos() )
-		return
-	end
-
-	local pEnemyPath = MyTable.pEnemyPath
-	if !pEnemyPath then pEnemyPath = Path "Follow" MyTable.pEnemyPath = pEnemyPath end
-	if LevelOfDetail( pSchedule, "flNextRePath" ) then MyTable.ComputeFlankPath( self, pEnemyPath, pEnemy, MyTable ) end
-
-	MyTable.MoveAlongPath( self, pEnemyPath, MyTable.flWalkSpeed )
-
-	local pGoal = pEnemyPath:GetCurrentGoal()
-	if pGoal then MyTable.vaAimTargetBody = ( pGoal.pos - self:GetPos() ):Angle() end
-
-
-	MyTable.flWeaponPrimaryVolleyTimeMin = 0
-	MyTable.flWeaponPrimaryVolleyTimeMax = 3
-
-	MyTable.flWeaponPrimaryVolleyBreakMin = 0
-	MyTable.flWeaponPrimaryVolleyBreakMax = 1
-
-	if MyTable.WeaponPrimaryVolleyContainer( self, "Kord", true, MyTable ) && MyTable.CanFireKord( self, pEnemy, pTrueEnemy, MyTable ) then MyTable.FireKord( self, MyTable ) end
-
-
-	MyTable.flWeaponPrimaryVolleyTimeMin = 0
-	MyTable.flWeaponPrimaryVolleyTimeMax = 4
-
-	MyTable.flWeaponPrimaryVolleyBreakMin = 0
-	MyTable.flWeaponPrimaryVolleyBreakMax = 4
-
-	MyTable.flWeaponPrimaryVolleyNonAutomaticDelayMin = 0
-	MyTable.flWeaponPrimaryVolleyNonAutomaticDelayMax = 2
-
-	if MyTable.WeaponPrimaryVolleyContainer( self, "Cannon", nil, MyTable ) && MyTable.CanFireCannon( self, pEnemy, pTrueEnemy, MyTable ) then MyTable.FireCannon( self, MyTable ) end
-
-	if MyTable.UpdatePursuitSenses( self, pEnemy, pTrueEnemy, MyTable ) || math.random() <= ( self:Visible( pEnemy ) && .1 || .5 ) * MyTable.m_flFrameTime then
-		MyTable.SetSchedule( self, "GRADSlideToMelee", MyTable )
-	end
-end } )
-
 local math_Rand = math.Rand
 
 local WALL_MELEE_MINS = Vector( -48, -48, 12 )
@@ -387,7 +189,7 @@ local WALL_MELEE_MAXS = Vector( 48, 48, 64 )
 local function BunkerFire( self, pSchedule, MyTable, pEnemy, pTrueEnemy )
 	MyTable.vaAimTargetKord = pEnemy:GetPos() + pEnemy:OBBCenter()
 	MyTable.vaAimTargetCannon = MyTable.vaAimTargetKord
-	
+
 	MyTable.flWeaponPrimaryVolleyTimeMin = 0
 	MyTable.flWeaponPrimaryVolleyTimeMax = 4
 	
@@ -511,10 +313,72 @@ RegisterSchedule( "GRADBunker", {
 } )
 
 function ENT:OnTakeDamage( dDamage )
-	if BIOLOGICAL_ONLY_DAMAGE_TYPES[ dDamage:GetDamageType() ] then dDamage:ScaleDamage( 0 ) end
 	dDamage:ScaleDamage( math.Remap( dDamage:GetDamage(), 0, self:Health(), .1, 1 / 3 ) )
+
 	BaseClass.OnTakeDamage( self, dDamage )
 end
+
+local LEG_MINS = Vector( -96, -96, 12 )
+local LEG_MAXS = Vector( 96, 96, 80 )
+
+ENT.LegSpin = {
+	LegSpin = {
+		BeginSequence = function() return "attack_legspin_start" end,
+		LoopSequence = function() return "attack_legspin" end,
+		EndSequence = function() return "attack_legspin_end" end,
+
+		GetMinimumSpinSpeed = function() return .8 end,
+		GetMaximumSpinSpeed = function() return 1.2 end,
+
+		GetMinimumMoveSpeed = function() return 0 end,
+		GetMaximumMoveSpeed = function() return 1400 end,
+
+		GetMinimumMoveAcceleration = function() return 0 end,
+		GetMaximumMoveAcceleration = function() return 1400 end,
+
+		GetMinimumMoveDeceleration = function() return 0 end,
+		GetMaximumMoveDeceleration = function() return 1400 end,
+
+		Legs = {
+			Leg = {
+				SlapSound = function() return "UnmannedGearGRADImpact" end,
+
+				Start = function( self ) return self:GetPos() end,
+				End = function( self )
+					local v = self:GetBonePosition( self:LookupBone "bone038" )
+					v:Sub( self:GetPos() )
+					v:Rotate( Angle( 0, -45, 0 ) )
+					v:Add( self:GetPos() )
+					return v
+				end,
+
+				Mins = function( self ) return LEG_MINS end,
+				Maxs = function( self ) return LEG_MAXS end,
+
+				SendEmFlying = function( self, pEntity, flMultiplier )
+					local pDamage = DamageInfo()
+					pDamage:SetAttacker( self )
+					pDamage:SetDamageType( DMG_CLUB )
+					pDamage:SetDamage( 2048 * flMultiplier )
+
+					local v = self:GetBonePosition( self:LookupBone "bone038" )
+					v:Sub( self:GetPos() )
+					v:Rotate( Angle( 0, -45, 0 ) )
+					v:Normalize()
+					v = LerpVector( math.Rand( 0, .2 ), v, VectorRand() )
+					v:Normalize()
+					v[ 3 ] = v[ 3 ] + math.Rand( .15, .3 )
+					v:Normalize()
+					v:Mul( math.Rand( 3000 * 85, 3200 * 85 ) * flMultiplier )
+
+					pDamage:SetDamageForce( v )
+
+					pEntity:TakeDamageInfo( pDamage )
+				end
+			}
+		}
+	}
+}
 
 include "Locomotion.lua"
 include "OrdinaryMelees.lua"

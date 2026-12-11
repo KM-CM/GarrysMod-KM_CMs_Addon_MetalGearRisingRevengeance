@@ -145,10 +145,36 @@ RegisterSchedule( "GekkoCharge", {
 	Execute = function( self, pSchedule, MyTable )
 		MyTable.flOverrideBodyStiffnessThisTick = 16
 		MyTable.flOverrideBodyDampingThisTick = 8
-	
+
 		local pEnemy = MyTable.Enemy
-	
+
 		if !IsValid( pEnemy ) then
+			if CurTime() <= ( pSchedule.flWaitForNewEnemyTime || 0 ) then
+				MyTable.loco:SetJumpHeight( 512 )
+			
+				MyTable.DoRootMotion( self, "charge", MyTable.flChargeSpeed, true, MyTable )
+			
+				pEnemyPath:MoveCursorToClosestPosition( self:GetPos() )
+			
+				pEnemyPath:MoveCursor( self:OBBMaxs()[ 1 ] * 5 )
+			
+				MyTable.vaAimTargetBody = pEnemyPath:GetPositionOnPath( pEnemyPath:GetCursorPosition() )
+			
+				MyTable.vaAimTargetPose = pEnemy:GetPos() + pEnemy:OBBCenter()
+			
+				bStop = MyTable.DoChargeDamageInternal( self, pSchedule, MyTable, pTrueEnemy )
+			
+				if bStop then
+					MyTable.EndChargeInternal( self, pSchedule, MyTable )
+			
+					local f = pSchedule.fOnComplete
+					if f && f( self, pSchedule, MyTable ) then return end
+			
+					return true
+				end
+				return
+			end
+
 			if pSchedule.m_bInitialized then MyTable.EndChargeInternal( self, pSchedule, MyTable ) end
 	
 			local f = pSchedule.fOnComplete
@@ -156,10 +182,10 @@ RegisterSchedule( "GekkoCharge", {
 	
 			return true
 		end
-	
+
 		local pEnemyPath = MyTable.pEnemyPath
 		if !pEnemyPath then pEnemyPath = Path "Follow" MyTable.pEnemyPath = pEnemyPath end
-	
+
 		MyTable.ManageFlankPath( self, pEnemyPath, pEnemy, pSchedule, MyTable )
 
 		if !pSchedule.m_bInitialized then
@@ -253,12 +279,8 @@ RegisterSchedule( "GekkoCharge", {
 	
 			return true
 		end
-	
-		local pLocomotion = MyTable.loco
-		pLocomotion:SetDesiredSpeed( 1 )
-		pLocomotion:SetAcceleration( 1 )
-		pLocomotion:SetDeceleration( 1 )
-		pLocomotion:SetJumpHeight( 512 )
+
+		MyTable.loco:SetJumpHeight( 512 )
 	
 		MyTable.DoRootMotion( self, "charge", MyTable.flChargeSpeed, true, MyTable )
 	
@@ -285,15 +307,15 @@ RegisterSchedule( "GekkoCharge", {
 	OnLeave = function( self, pSchedule, MyTable, pNew )
 		if !pSchedule.m_bInitialized || pNew.m_sName == "GekkoInterceptJump" then return end
 
-		MyTable.sCallMeInRunBehaviour = "GekkoChargeLeave"
-		MyTable.fCallMeInRunBehaviour = function()
+		//	MyTable.sCallMeInRunBehaviour = "GekkoChargeLeave"
+		//	MyTable.fCallMeInRunBehaviour = function()
 			MyTable.EndChargeInternal( self, pSchedule, MyTable )
 	
 			local f = pSchedule.fOnComplete
 			if f && f( self, pSchedule, MyTable ) then return end
 	
 			return true
-		end
+		//	end
 	end
 } )
 
@@ -459,15 +481,13 @@ RegisterSchedule( "GekkoAttackRoundhouse", { Execute = function( self, pSchedule
 
 	MyTable.AnimationSystemHalt( self, MyTable )
 
-	local f = math.Rand( 1.75, 2.25 )
-
 	MyTable.PlaySequenceAndMove( self, sSequence, flMultiplier, nil, function( _, flCycle )
 		MyTable.Look( self, MyTable )
 
 		if flCycle > .2 && IsActiveDefenseAction( MyTable.HandleDefense( self, MyTable ) ) then
 			return true
 		end
-	end, nil, f, f )
+	end, nil, 2, 2 )
 
 	local f = pSchedule.fOnComplete
 	if f && f( self, pSchedule, MyTable ) then return end
@@ -602,7 +622,7 @@ RegisterSchedule( "GekkoAttackStraight", { Execute = function( self, pSchedule, 
 	return true
 end } )
 
-function ENT:MyCommonDistanceValue() return self:BoundingRadius() * 1.5 end
+function ENT:CommonDistanceValue() return self:BoundingRadius() * 1.5 end
 
 function ENT:GetStompDamageRadius() return self:BoundingRadius() * 2 end
 
@@ -794,13 +814,13 @@ function ENT:HandleHeadJump( MyTable, pEnemy, pSchedule, fOnComplete )
 
 	local iLayer = self:AddGestureSequence( self:LookupSequence "jump_start" )
 
-	local flWeight = math.Rand( .3, .45 )
+	local flWeight = math.Rand( .25, .4 )
 	MyTable.flSpeedUpAnimationsWeight = flWeight
 	self:SetLayerWeight( iLayer, flWeight )
 
 	MyTable.flSpeedUpAnimationsTime = CurTime() + self:SequenceDuration( self:LookupSequence "jump_start" )
 
-	local flMultiplier = math.Rand( .75, 1.5 )
+	local flMultiplier = 2 - math.random() * math.random() * 1.2
 	self:SetLayerPlaybackRate( iLayer, flMultiplier )
 
 	pSchedule.flPerformingJump = CurTime() + 1.5 / flMultiplier
@@ -832,7 +852,6 @@ end
 
 ENT.flDesiredAttackTime = -1
 
-// This is hacky as fuck lol
 function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 	if CurTime() > MyTable.flDesiredAttackTime then
 		MyTable.sDesiredAttack = math.random( 4 ) == 1 && "GekkoStomp" || math.random( 2 ) == 1 && "GekkoAttackRoundhouse" || "GekkoAttackStraight"
@@ -841,19 +860,23 @@ function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 
 	local dDirection = ( pEnemy:GetPos() + pEnemy:OBBCenter() - self:GetPos() ):GetNormalized()
 
-	local dFlat = Vector( dDirection )
-	dFlat[ 3 ] = 0
-	dFlat:Normalize()
-	if dFlat:Dot( self:GetForward() ) <= 0 then return end
-
 	local sDesiredAttack = MyTable.sDesiredAttack
+	if sDesiredAttack != "GekkoAttackRoundhouse" then
+		local dFlat = Vector( dDirection )
+		dFlat[ 3 ] = 0
+		dFlat:Normalize()
+		if dFlat:Dot( self:GetForward() ) <= 0 then return end
+	end
 
-	local flDistance = MyTable.MyCommonDistanceValue( self ) * ( sDesiredAttack == "GekkoAttackRoundhouse" && 1.25 || 2.5 )
+	local flDistance = MyTable.CommonDistanceValue( self ) * ( sDesiredAttack == "GekkoAttackRoundhouse" && 1.25 || 2.5 )
 
 	local vEnemyVelocity = GetVelocity( pEnemy )
 	local dEnemyVelocity = vEnemyVelocity:GetNormalized()
 	local flDot = dEnemyVelocity:Dot( dDirection )
-	if flDot > -.5 then flDistance = flDistance - math.Remap( flDot, -.5, 1, 0, 1 ) * vEnemyVelocity:Length() end
+	if flDot > -.5 then flDistance = math.max( flDistance - math.Remap( flDot, -.5, 1, 0, 1 ) * vEnemyVelocity:Length(), self:OBBMaxs()[ 1 ] * 1.25 ) end
+
+	// Well... well, shit...
+	if flDistance <= 0 then return end
 
 	local bHit
 

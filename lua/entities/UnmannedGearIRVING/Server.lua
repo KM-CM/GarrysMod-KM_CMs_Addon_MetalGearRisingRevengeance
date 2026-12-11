@@ -328,7 +328,7 @@ ENT.pActiveWeaponTemplates = {
 		SpreadX = function() return .0028 end,
 		SpreadY = function() return .0028 end,
 
-		IsAutomatic = function() return true end,
+		Automatic = function() return true end,
 
 		Delay = function() return 60 / 1200 end,
 

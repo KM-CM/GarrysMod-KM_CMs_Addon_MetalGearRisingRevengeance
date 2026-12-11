@@ -12,6 +12,8 @@ local IsValid = IsValid
 local GetConVarNumber = GetConVarNumber
 local CurTime = CurTime
 
+EFFECT.m_flNextSpawnParticles = 0
+
 function EFFECT:Init( pData )
 	local pEntity = pData:GetEntity()
 	if !IsValid( pEntity ) then return end
@@ -41,6 +43,10 @@ function EFFECT:Think()
 		if IsValid( pEmitter ) then pEmitter:Finish() end
 		return false
 	end
+
+	// This is kinda hacky I guess?
+	if CurTime() <= self.m_flNextSpawnParticles then return true end
+	self.m_flNextSpawnParticles = CurTime() + .075
 
 	// Head pressure drops linearly as the tank empties (last 20% loses accumulator pressure)
 	local flPressureRatio = Clamp( self.m_flRemainingLiters / ( self.m_flTotalLiters * .2 ), .05, 1 )

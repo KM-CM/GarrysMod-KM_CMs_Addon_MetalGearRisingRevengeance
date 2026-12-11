@@ -7,8 +7,8 @@ local AUTOCANNON_BONE = "bone010"
 ENT.flKordStiffness = 55
 ENT.flKordDamping = 14
 
-ENT.flCannonStiffness = 16
-ENT.flCannonDamping = 4
+ENT.flCannonStiffness = 30
+ENT.flCannonDamping = 10
 
 ENT.pActiveWeaponTemplates = {
 	Kord = {
@@ -27,7 +27,7 @@ ENT.pActiveWeaponTemplates = {
 		SpreadX = function() return .00188 end,
 		SpreadY = function() return .00188 end,
 
-		IsAutomatic = function() return true end,
+		Automatic = function() return true end,
 
 		Delay = function() return 60 / 750 end,
 
@@ -49,6 +49,47 @@ ENT.pActiveWeaponTemplates = {
 		//	ReverbReflectionOutsideVolume = function() return	.35 end,
 		//	ReverbAtmosphereInsideVolume = function() return	.35 end,
 		//	ReverbAtmosphereOutsideVolume = function() return	.35 end
+	},
+
+	Autocannon = {
+		Attachment = function() return "Autocannon" end,
+
+		BarrelVector = function( self )
+			local vPos, aAngles = self:GetBonePosition( self:LookupBone( AUTOCANNON_BONE ) )
+			return vPos + aAngles:Up() * 73 + aAngles:Right() * 5
+		end,
+
+		BarrelDirection = function( self )
+			local _, aAngles = self:GetBonePosition( self:LookupBone( AUTOCANNON_BONE ) )
+			return aAngles:Up()
+		end,
+
+		SpreadX = function() return .012 end,
+		SpreadY = function() return .012 end,
+
+		Automatic = function() end,
+
+		Delay = function() return 60 / 200 end,
+
+		Sound = function() return "GRADCannonFire" end,
+
+		MuzzleFlash = function() return "UnmannedGearGRAD76MMMuzzleFlash" end,
+
+		Projectile = function() return "UnmannedGearGRAD76MMShell" end,
+
+		// TODO: HMG reverb
+		//	ReverbRoomScale = function() return 800 ^ 3 end,
+		//	
+		//	ReverbAtmosphereInside = function() return "WeaponAtmosphereAssaultRifleInside" end,
+		//	ReverbAtmosphereOutside = function() return "WeaponAtmosphereAssaultRifleOutside" end,
+		//	
+		//	ReverbReflectionInside = function() return "WeaponReflectionAssaultRifleInside" end,
+		//	ReverbReflectionOutside = function() return "WeaponReflectionAssaultRifleOutside" end,
+		//	
+		//	ReverbReflectionInsideVolume = function() return	.35 end,
+		//	ReverbReflectionOutsideVolume = function() return	.35 end,
+		//	ReverbAtmosphereInsideVolume = function() return	.35 end,
+		//	ReverbAtmosphereOutsideVolume = function() return	.35 end
 	}
 }
 
@@ -56,6 +97,11 @@ ENT.pActiveBodyTemplates = {
 	Kord = {
 		SetAimTarget = function( self, vaAimTarget ) self.vaAimTargetKord = vaAimTarget end,
 		GetAimTarget = function( self ) return self.vaAimTargetKord end
+	},
+
+	Autocannon = {
+		SetAimTarget = function( self, vaAimTarget ) self.vaAimTargetCannon = vaAimTarget end,
+		GetAimTarget = function( self ) return self.vaAimTargetCannon end
 	}
 }
 
@@ -63,6 +109,7 @@ function ENT:SlideSoundContext()
 	self.SOUND_bSmoothEntry = true
 end
 
+// TODO: Will using RotateBone improve turning, since it accounts for parallax aim?
 function ENT:Think( ... )
 	local pSkateLoop = self.m_pSkateLoop
 
@@ -103,14 +150,14 @@ function ENT:Think( ... )
 		else aDesAim = self:GetAngles() end
 
 		local aCurrentAngles = self:GetAngles()
-		if self.m_bInBunkerMode then
-			// I don't know why, but for some reason, this simple inversion actually works :D
-			aDesAim[ 1 ] = math.NormalizeAngle( aCurrentAngles[ 1 ] + math.Clamp( math.AngleDifference( aCurrentAngles[ 1 ], aDesAim[ 1 ] ), -60, 60 ) )
-			aDesAim[ 2 ] = math.NormalizeAngle( aCurrentAngles[ 2 ] + math.Clamp( math.AngleDifference( aCurrentAngles[ 2 ], aDesAim[ 2 ] ), -60, 60 ) )
-		else
+		//	if self.m_bInBunkerMode then
+		//		// I don't know why, but for some reason, this simple inversion actually works :D
+		//		aDesAim[ 1 ] = math.NormalizeAngle( aCurrentAngles[ 1 ] + math.Clamp( math.AngleDifference( aCurrentAngles[ 1 ], aDesAim[ 1 ] ), -60, 60 ) )
+		//		aDesAim[ 2 ] = math.NormalizeAngle( aCurrentAngles[ 2 ] + math.Clamp( math.AngleDifference( aCurrentAngles[ 2 ], aDesAim[ 2 ] ), -60, 60 ) )
+		//	else
 			aDesAim[ 1 ] = math.NormalizeAngle( aCurrentAngles[ 1 ] + math.Clamp( math.AngleDifference( aDesAim[ 1 ], aCurrentAngles[ 1 ] ), -60, 60 ) )
 			aDesAim[ 2 ] = math.NormalizeAngle( aCurrentAngles[ 2 ] + math.Clamp( math.AngleDifference( aDesAim[ 2 ], aCurrentAngles[ 2 ] ), -60, 60 ) )
-		end
+		//	end
 
 		local aCannonAngles = self.aCannonAngles
 		aCurrentAngles:Add( aCannonAngles )

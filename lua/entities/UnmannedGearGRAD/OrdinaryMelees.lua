@@ -23,7 +23,7 @@ RegisterSchedule( "GRADMeleeSlap", { Execute = function( self, pSchedule, MyTabl
 	MyTable.MELEE_flStart = CurTime()
 	MyTable.MELEE_flHit = 1.2 / flMultiplier
 	MyTable.MELEE_flEnd = CurTime() + self:SequenceDuration( sSequence ) / flMultiplier
-	MyTable.MELEE_flDamage = 4096 / flMultiplier
+	MyTable.MELEE_flDamage = 10240 * flMultiplier
 	MyTable.MELEE_fvStart = function( self ) return self:GetPos() end
 	MyTable.MELEE_fvEnd = function( self ) return self:GetPos() + self:GetForward() * ( self:OBBMaxs()[ 1 ] * 3 ) end
 
@@ -36,8 +36,10 @@ RegisterSchedule( "GRADMeleeSlap", { Execute = function( self, pSchedule, MyTabl
 	MyTable.MELEE_fvMins = function() return vMins end
 	MyTable.MELEE_fvMaxs = function() return vMaxs end
 
+	local bInterrupt
+
 	timer.Simple( MyTable.MELEE_flHit, function()
-		if !IsValid( self ) then return end
+		if !IsValid( self ) || bInterrupt then return end
 
 		local bHit
 
@@ -52,7 +54,7 @@ RegisterSchedule( "GRADMeleeSlap", { Execute = function( self, pSchedule, MyTabl
 				local pDamage = DamageInfo()
 				pDamage:SetAttacker( self )
 				pDamage:SetDamageType( DMG_CLUB + DMG_BURN )
-				pDamage:SetDamage( 10240 / flMultiplier )
+				pDamage:SetDamage( MyTable.MELEE_flDamage )
 
 				local v = self:GetForward()
 				v = LerpVector( math.Rand( 0, .2 ), v, VectorRand() )
@@ -60,7 +62,7 @@ RegisterSchedule( "GRADMeleeSlap", { Execute = function( self, pSchedule, MyTabl
 				v:Rotate( Angle( 0, 60, 0 ) )
 				v[ 3 ] = v[ 3 ] + math.Rand( .15, .3 )
 				v:Normalize()
-				v:Mul( math.Rand( 3000 * 85, 3200 * 85 ) / flMultiplier )
+				v:Mul( math.Rand( 3000 * 85, 3200 * 85 ) * flMultiplier )
 
 				pDamage:SetDamageForce( v )
 
@@ -87,7 +89,7 @@ RegisterSchedule( "GRADMeleeSlap", { Execute = function( self, pSchedule, MyTabl
 		MyTable.Look( self, MyTable )
 		MyTable.HandleTurning( self, MyTable )
 
-		if IsActiveDefenseAction( MyTable.HandleDefense( self, MyTable ) ) then return true end
+		if IsActiveDefenseAction( MyTable.HandleDefense( self, MyTable ) ) then bInterrupt = true return true end
 	end )
 
 	local f = pSchedule.fOnComplete
@@ -96,6 +98,12 @@ RegisterSchedule( "GRADMeleeSlap", { Execute = function( self, pSchedule, MyTabl
 	return true
 end } )
 
+// If you're happy and you know it
+// and you really want to show it
+// If you're happy and you know it
+// clap your hands
+// (CLANG)
+// (CLANG)
 RegisterSchedule( "GRADMeleeClap", { Execute = function( self, pSchedule, MyTable )
 	local pEnemy, pTrueEnemy = MyTable.Enemy
 
@@ -119,7 +127,7 @@ RegisterSchedule( "GRADMeleeClap", { Execute = function( self, pSchedule, MyTabl
 	MyTable.MELEE_flStart = CurTime()
 	MyTable.MELEE_flHit = 1.5 / flMultiplier
 	MyTable.MELEE_flEnd = CurTime() + self:SequenceDuration( sSequence ) / flMultiplier
-	MyTable.MELEE_flDamage = 4096 / flMultiplier
+	MyTable.MELEE_flDamage = 9216 * flMultiplier
 	MyTable.MELEE_fvStart = function( self ) return self:GetPos() end
 	MyTable.MELEE_fvEnd = function( self ) return self:GetPos() + self:GetForward() * ( self:OBBMaxs()[ 1 ] * 3.5 ) end
 
@@ -136,8 +144,10 @@ RegisterSchedule( "GRADMeleeClap", { Execute = function( self, pSchedule, MyTabl
 	MyTable.MELEE_fvMins = function() return vMins end
 	MyTable.MELEE_fvMaxs = function() return vMaxs end
 
+	local bInterrupt
+
 	timer.Simple( MyTable.MELEE_flHit, function()
-		if !IsValid( self ) then return end
+		if !IsValid( self ) || bInterrupt then return end
 
 		local bHit
 
@@ -152,12 +162,12 @@ RegisterSchedule( "GRADMeleeClap", { Execute = function( self, pSchedule, MyTabl
 				local pDamage = DamageInfo()
 				pDamage:SetAttacker( self )
 				pDamage:SetDamageType( DMG_CLUB + DMG_BURN )
-				pDamage:SetDamage( 10240 / flMultiplier )
+				pDamage:SetDamage( MyTable.MELEE_flDamage )
 
 				local v = self:GetForward()
 				v = LerpVector( math.Rand( 0, .2 ), v, VectorRand() )
 				v:Normalize()
-				v:Mul( math.Rand( 200 * 85, 300 * 85 ) / flMultiplier )
+				v:Mul( math.Rand( 200 * 85, 300 * 85 ) * flMultiplier )
 
 				pDamage:SetDamageForce( v )
 
@@ -184,7 +194,7 @@ RegisterSchedule( "GRADMeleeClap", { Execute = function( self, pSchedule, MyTabl
 		MyTable.Look( self, MyTable )
 		MyTable.HandleTurning( self, MyTable )
 
-		if IsActiveDefenseAction( MyTable.HandleDefense( self, MyTable ) ) then return true end
+		if IsActiveDefenseAction( MyTable.HandleDefense( self, MyTable ) ) then bInterrupt = true return true end
 	end )
 
 	local f = pSchedule.fOnComplete
@@ -216,7 +226,7 @@ RegisterSchedule( "GRADMeleeCrush", { Execute = function( self, pSchedule, MyTab
 	MyTable.MELEE_flStart = CurTime()
 	MyTable.MELEE_flHit = 1 / flMultiplier
 	MyTable.MELEE_flEnd = CurTime() + self:SequenceDuration( sSequence ) / flMultiplier
-	MyTable.MELEE_flDamage = 4096 / flMultiplier
+	MyTable.MELEE_flDamage = 12288 * flMultiplier
 	MyTable.MELEE_fvStart = function( self ) return self:GetPos() end
 	MyTable.MELEE_fvEnd = function( self ) return self:GetPos() + self:GetForward() * ( self:OBBMaxs()[ 1 ] * 3 ) end
 
@@ -229,8 +239,10 @@ RegisterSchedule( "GRADMeleeCrush", { Execute = function( self, pSchedule, MyTab
 	MyTable.MELEE_fvMins = function() return vMins end
 	MyTable.MELEE_fvMaxs = function() return vMaxs end
 
+	local bInterrupt
+
 	timer.Simple( MyTable.MELEE_flHit, function()
-		if !IsValid( self ) then return end
+		if !IsValid( self ) || bInterrupt then return end
 
 		local bHit
 
@@ -245,13 +257,13 @@ RegisterSchedule( "GRADMeleeCrush", { Execute = function( self, pSchedule, MyTab
 				local pDamage = DamageInfo()
 				pDamage:SetAttacker( self )
 				pDamage:SetDamageType( DMG_CLUB + DMG_BURN )
-				pDamage:SetDamage( 10240 / flMultiplier )
+				pDamage:SetDamage( MyTable.MELEE_flDamage )
 
 				local v = self:GetForward()
 				v = LerpVector( math.Rand( 0, .2 ), v, VectorRand() )
 				v[ 3 ] = v[ 3 ] - math.Rand( .15, .3 )
 				v:Normalize()
-				v:Mul( math.Rand( 2000 * 85, 2400 * 85 ) / flMultiplier )
+				v:Mul( math.Rand( 2000 * 85, 2400 * 85 ) * flMultiplier )
 
 				pDamage:SetDamageForce( v )
 
@@ -278,7 +290,7 @@ RegisterSchedule( "GRADMeleeCrush", { Execute = function( self, pSchedule, MyTab
 		MyTable.Look( self, MyTable )
 		MyTable.HandleTurning( self, MyTable )
 
-		if IsActiveDefenseAction( MyTable.HandleDefense( self, MyTable ) ) then return true end
+		if IsActiveDefenseAction( MyTable.HandleDefense( self, MyTable ) ) then bInterrupt = true return true end
 	end )
 
 	local f = pSchedule.fOnComplete
@@ -291,26 +303,32 @@ ENT.flDesiredAttackTime = -1
 
 function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 	if CurTime() > MyTable.flDesiredAttackTime then
-		local i = math.random( 3 )
-		if i == 1 then
-			MyTable.sDesiredAttack = "GRADMeleeSlap"
-		elseif i == 2 then
-			MyTable.sDesiredAttack = "GRADMeleeClap"
-		elseif i == 3 then
-			MyTable.sDesiredAttack = "GRADMeleeCrush"
-		end
-
 		MyTable.flDesiredAttackTime = CurTime() + math.random() * math.random() * 16
+
+		if math.random( 6 ) == 1 then
+			// This means legspin
+			MyTable.sDesiredAttack = ""
+		else
+			local i = math.random( 3 )
+			if i == 1 then
+				MyTable.sDesiredAttack = "GRADMeleeSlap"
+			elseif i == 2 then
+				MyTable.sDesiredAttack = "GRADMeleeClap"
+			elseif i == 3 then
+				MyTable.sDesiredAttack = "GRADMeleeCrush"
+			end
+		end
 	end
 
 	local dDirection = ( pEnemy:GetPos() + pEnemy:OBBCenter() - self:GetPos() ):GetNormalized()
 
-	local dFlat = Vector( dDirection )
-	dFlat[ 3 ] = 0
-	dFlat:Normalize()
-	if dFlat:Dot( self:GetForward() ) <= 0 then return end
-
 	local sDesiredAttack = MyTable.sDesiredAttack
+	if sDesiredAttack != "" then
+		local dFlat = Vector( dDirection )
+		dFlat[ 3 ] = 0
+		dFlat:Normalize()
+		if dFlat:Dot( self:GetForward() ) <= 0 then return end
+	end
 
 	local flDistance = self:OBBMaxs()[ 1 ] * 3
 
@@ -335,6 +353,15 @@ function ENT:CheckAndDoDumbMelee( MyTable, pEnemy, pTrueEnemy )
 	if bHit then
 		MyTable.sDesiredAttack = nil
 		MyTable.flDesiredAttackTime = -1
+
+		if sDesiredAttack == "" then
+			local _, pSpinnyData = next( MyTable.LegSpin )
+			if pSpinnyData then
+				local pSpin = MyTable.SetSchedule( self, "LegSpin", MyTable )
+				pSpin.pSpinnyData = pSpinnyData
+				return pSpin
+			end
+		end
 
 		return MyTable.SetSchedule( self, sDesiredAttack, MyTable )
 	end
