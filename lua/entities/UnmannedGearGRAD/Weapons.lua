@@ -73,9 +73,9 @@ ENT.pActiveWeaponTemplates = {
 
 		Sound = function() return "GRADCannonFire" end,
 
-		MuzzleFlash = function() return "UnmannedGearGRAD76MMMuzzleFlash" end,
+		MuzzleFlash = function() return "UnmannedGearGRAD76mmMuzzleFlash" end,
 
-		Projectile = function() return "UnmannedGearGRAD76MMShell" end,
+		Projectile = function() return "UnmannedGearGRAD76mmShell" end,
 
 		// TODO: HMG reverb
 		//	ReverbRoomScale = function() return 800 ^ 3 end,
@@ -215,7 +215,17 @@ function ENT:Think( ... )
 				mask = MASK_OPAQUE_AND_NPCS
 			}
 			local pEntity = tr.Entity
-			if IsValid( pEntity ) && self:UpdateMemory( pEntity ) == "Hostile" then FireWeapon( self, "Kord", self.pActiveWeaponTemplates.Kord ) end
+			// This used to be here, and I guess that's cool, however.
+			// It made the GRAD shoot during melees. I find that dumb,
+			// as it's supposed to be processing, well, the melee, lore wise.
+			// I could, of course, add a whole ass permission system...
+			// but now that I think about it, this feature is just... mid.
+			// The spotting is neat, sure, but the instant shoot was an old
+			// hacky ass thing I made when I didn't have proper weapon
+			// can shoot checks. So I guess that's why I thought that
+			// this was such a cool feature back then? Either way, I don't now.
+			//	if IsValid( pEntity ) && self:UpdateMemory( pEntity ) == "Hostile" then FireWeapon( self, "Kord", self.pActiveWeaponTemplates.Kord ) end
+			if IsValid( pEntity ) then self:UpdateMemory( pEntity ) end
 		end
 
 		self:SetKordAngles( self:GetAngles() + Angle( aKordAngles[ 1 ], aKordAngles[ 2 ] ) )

@@ -25,12 +25,11 @@ sound.Add {
 sound.Add {
 	name = "GekkoImpact",
 	channel = CHAN_AUTO,
-	volume = 1,
 	level = 120,
 	pitch = { 90, 100 },
 	sound = {
-		"^Gekko/ImpactA.wav",
-		"^Gekko/ImpactB.wav"
+		"^IRVING/ImpactA.wav",
+		"^IRVING/ImpactB.wav"
 	}
 }
 
@@ -66,26 +65,35 @@ sound.Add {
 	sound = "physics/concrete/concrete_break3.wav"
 }
 
-// TODO: This is supposed to be the dirt sound, and should be replaced with E3 trailer lol
-sound.Add {
-	name = "GekkoJumpDirt",
-	channel = CHAN_STATIC,
-	level = 100,
-	pitch = { 80, 100 },
-	volume = .5,
-	sound = "^Gekko/Thud.wav"
+local GEKKO_HOOVES = {
+	"IRVING/Hoof1.wav",
+	"IRVING/Hoof2.wav",
+	"IRVING/Hoof3.wav",
+	"IRVING/Hoof4.wav",
+	"IRVING/Hoof5.wav",
+	"IRVING/Hoof6.wav",
+	"IRVING/Hoof7.wav"
 }
 
 sound.Add {
-	name = "GekkoJumpHoovePart",
+	name = "GekkoJumpThud",
+	channel = CHAN_STATIC,
+	level = 100,
+	pitch = { 80, 100 },
+	volume = 1 / 3,
+	sound = {
+		"IRVING/Thud1.wav",
+		"IRVING/Thud2.wav",
+		"IRVING/Thud3.wav"
+	}
+}
+
+sound.Add {
+	name = "GekkoJumpHoof",
 	channel = CHAN_STATIC,
 	level = 100,
 	pitch = { 90, 110 },
-	sound = {
-		"^Gekko/HooveA.wav",
-		"^Gekko/HooveB.wav",
-		"^Gekko/HooveC.wav"
-	}
+	sound = { "IRVING/JumpHoof1.wav", "IRVING/JumpHoof2.wav" }
 }
 
 sound.Add {
@@ -95,9 +103,9 @@ sound.Add {
 	pitch = { 80, 100 },
 	volume = .5,
 	sound = {
-		"Gekko/Land1.wav",
-		"Gekko/Land2.wav",
-		"Gekko/Land3.wav"
+		"IRVING/Land1.wav",
+		"IRVING/Land2.wav",
+		"IRVING/Land3.wav"
 	}
 }
 
@@ -106,7 +114,11 @@ sound.Add {
 	channel = CHAN_STATIC,
 	level = 110,
 	pitch = { 80, 100 },
-	sound = "^Gekko/Thud.wav"
+	sound = {
+		"IRVING/Thud1.wav",
+		"IRVING/Thud2.wav",
+		"IRVING/Thud3.wav"
+	}
 }
 
 sound.Add {
@@ -116,8 +128,8 @@ sound.Add {
 	level = 120,
 	pitch = { 90, 110 },
 	sound = {
-		"^Gekko/SwingA.wav",
-		"^Gekko/SwingB.wav"
+		"^IRVING/SwingA.wav",
+		"^IRVING/SwingB.wav"
 	}
 }
 
@@ -127,62 +139,54 @@ sound.Add {
 	level = 120,
 	pitch = { 90, 110 },
 	sound = {
-		"Gekko/Taunt1.wav",
-		"Gekko/Taunt2.wav",
-		"Gekko/Taunt3.wav",
-		"Gekko/Taunt4.wav",
-		"Gekko/Taunt5.wav",
-		"Gekko/Taunt6.wav",
-		"Gekko/Taunt7.wav"
+		"IRVING/Taunt1.wav",
+		"IRVING/Taunt2.wav",
+		"IRVING/Taunt3.wav",
+		"IRVING/Taunt4.wav",
+		"IRVING/Taunt5.wav",
+		"IRVING/Taunt6.wav",
+		"IRVING/Taunt7.wav"
 	}
 }
 
 sound.Add {
 	name = "GekkoDistressed",
 	channel = CHAN_STATIC,
-	volume = 1,
 	level = 120,
 	pitch = { 90, 100 },
 	sound = {
-		"^Gekko/DistressA.wav",
-		"^Gekko/DistressB.wav"
+		"^IRVING/DistressA.wav",
+		"^IRVING/DistressB.wav"
 	}
 }
 
 sound.Add {
 	name = "GekkoStepTiptoes",
 	channel = CHAN_STATIC,
-	volume = 1,
-	level = 80,
+	level = 85,
 	pitch = { 90, 110 },
-	sound = {
-		"Gekko/HooveA.wav",
-		"Gekko/HooveB.wav",
-		"Gekko/HooveC.wav"
-	}
+	sound = GEKKO_HOOVES
 }
 
 sound.Add {
 	name = "GekkoStepJog",
 	channel = CHAN_STATIC,
-	volume = 1,
 	level = 100,
 	pitch = { 90, 110 },
 	sound = {
-		"^Gekko/StepA.wav",
-		"^Gekko/StepB.wav"
+		"^IRVING/StepA.wav",
+		"^IRVING/StepB.wav"
 	}
 }
 
 sound.Add {
 	name = "GekkoStepCharge",
 	channel = CHAN_STATIC,
-	volume = 1,
 	level = 110,
 	pitch = { 90, 110 },
 	sound = {
-		"^Gekko/StepA.wav",
-		"^Gekko/StepB.wav"
+		"^IRVING/StepA.wav",
+		"^IRVING/StepB.wav"
 	}
 }
 
@@ -192,21 +196,17 @@ sound.Add {
 	level = 110,
 	pitch = { 90, 110 },
 	sound = {
-		"^Gekko/StepA.wav",
-		"^Gekko/StepB.wav"
+		"^IRVING/StepA.wav",
+		"^IRVING/StepB.wav"
 	}
 }
 
 sound.Add {
 	name = "GekkoDodgeLand",
 	channel = CHAN_STATIC,
-	level = 90,
+	level = 100,
 	pitch = { 90, 110 },
-	sound = {
-		"Gekko/HooveA.wav",
-		"Gekko/HooveB.wav",
-		"Gekko/HooveC.wav"
-	}
+	sound = GEKKO_HOOVES
 }
 
 sound.Add {
@@ -215,10 +215,10 @@ sound.Add {
 	level = 100,
 	pitch = { 75, 100 },
 	sound = {
-		"^Gekko/Grunt1.wav",
-		"^Gekko/Grunt2.wav",
-		"^Gekko/Grunt3.wav",
-		"^Gekko/Grunt4.wav"
+		"^IRVING/Grunt1.wav",
+		"^IRVING/Grunt2.wav",
+		"^IRVING/Grunt3.wav",
+		"^IRVING/Grunt4.wav"
 	}
 }
 
@@ -226,7 +226,7 @@ sound.Add {
 	name = "GekkoChirpLoop",
 	channel = CHAN_STATIC,
 	level = 110,
-	sound = "^Gekko/ChirpLoop.wav"
+	sound = "^IRVING/ChirpLoop.wav"
 }
 
 // TODO: Chirp louder when we are aware of an enemy and are heading to attack
@@ -234,7 +234,7 @@ sound.Add {
 	name = "GekkoChirpLoopLoud",
 	channel = CHAN_STATIC,
 	level = 130,
-	sound = "^Gekko/ChirpLoop.wav"
+	sound = "^IRVING/ChirpLoop.wav"
 }
 
 sound.Add {
@@ -242,7 +242,7 @@ sound.Add {
 	channel = CHAN_WEAPON,
 	level = 150,
 	pitch = { 85, 100 },
-	sound = "^Gekko/Fire.wav"
+	sound = "^IRVING/Fire.wav"
 }
 
 sound.Add {
@@ -250,7 +250,7 @@ sound.Add {
 	channel = CHAN_STATIC,
 	level = 150,
 	pitch = { 85, 100 },
-	sound = "^Gekko/Fire.wav"
+	sound = "^IRVING/Fire.wav"
 }
 
 function ENT:GetMuzzleFlashPosition( sMuzzleFlash )

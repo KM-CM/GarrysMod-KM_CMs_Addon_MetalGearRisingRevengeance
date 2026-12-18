@@ -9,8 +9,8 @@ ENT.flBodyDamping = 20
 ENT.vHullMins = Vector( -30, -30 )
 ENT.vHullMaxs = Vector( 30, 30, 160 )
 
-ENT.vHullDuckMins = Vector( -20, -20 )
-ENT.vHullDuckMaxs = Vector( 20, 20, 95 )
+ENT.vHullDuckMins = Vector( -18, -18 )
+ENT.vHullDuckMaxs = Vector( 18, 18, 95 )
 
 function ENT:ForceTurnAroundLeft( MyTable )
 	MyTable.flBoneActuatorsTime = 0

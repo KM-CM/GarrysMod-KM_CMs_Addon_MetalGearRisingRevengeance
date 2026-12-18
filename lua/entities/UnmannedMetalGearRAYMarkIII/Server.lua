@@ -20,7 +20,7 @@ local RIGHT_FOOT_BONE = "bone043"
 
 local Shake = util.ScreenShake
 
-ENT.tSequenceEvents = {
+ENT.SequenceEvents = {
 	walk = {
 		[ .16 ] = function( self, _, flWeight )
 			if flWeight <= .75 then return end
@@ -112,6 +112,8 @@ function ENT:OnKilled( dDamage )
 end
 
 function ENT:OnLandOnGround()
+	if CurTime() <= self:GetCreationTime() + .1 then return end
+
 	self.sCallMeInRunBehaviour = "Land"
 	self.fCallMeInRunBehaviour = function( self, MyTable )
 		MyTable.AnimationSystemHalt( self, MyTable )

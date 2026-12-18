@@ -23,7 +23,7 @@ function ENT:TauntExcrete( flAmount, MyTable, fCallback, fPreSound )
 
 	if flAmount <= 0 then return end
 
-	if MyTable.m_bLastRealCrouch then
+	if MyTable.flBoneActuatorsCrouch > .1 then
 		util.ScreenShake( self:GetPos() + self:OBBCenter(), 8, 40, 2, 4096, true )
 		fPreSound()
 		self:EmitSound "GekkoTaunt"

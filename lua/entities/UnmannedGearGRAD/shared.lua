@@ -173,7 +173,7 @@ sound.Add {
 }
 
 function ENT:GetMuzzleFlashPosition( sMuzzleFlash )
-	if sMuzzleFlash == "UnmannedGearGRAD76MMMuzzleFlash" then
+	if sMuzzleFlash == "UnmannedGearGRAD76mmMuzzleFlash" then
 		local iBoneID = self:LookupBone "bone010"
 		if !iBoneID then return vector_origin end
 		local vPos, aAngles = self:GetBonePosition( iBoneID )
@@ -187,7 +187,7 @@ function ENT:GetMuzzleFlashPosition( sMuzzleFlash )
 end
 
 function ENT:GetMuzzleFlashAngles( sMuzzleFlash )
-	if sMuzzleFlash == "UnmannedGearGRAD76MMMuzzleFlash" then
+	if sMuzzleFlash == "UnmannedGearGRAD76mmMuzzleFlash" then
 		local iBoneID = self:LookupBone "bone010"
 		if !iBoneID then return angle_zero end
 		local _, aAngles = self:GetBonePosition( iBoneID )

@@ -37,7 +37,7 @@ function ENT:LowIfAvailable( MyTable )
 	return true
 end
 
-ENT.tSequenceEvents = {
+ENT.SequenceEvents = {
 	walk = {
 		[ .4 ] = function( self, _, flWeight )
 			if flWeight <= .75 then return end
@@ -264,9 +264,9 @@ function ENT:PostJumpInternal()
 
 	self.LAT_flAmount = self.LAT_flAmount + .38
 
-	self:EmitSound "GekkoJumpDirt"
-	self:EmitSound "GekkoJumpHoovePart"
-	self:EmitSound "GekkoJumpHoovePart"
+	self:EmitSound "GekkoJumpThud"
+	self:EmitSound "GekkoJumpHoof"
+	self:EmitSound "GekkoJumpHoof"
 end
 
 local HEAD_BONE = "bone006"
@@ -524,7 +524,7 @@ end } )
 ENT.flLegIntegrity = 1
 
 function ENT:OnTakeDamage( dDamage )
-	dDamage:ScaleDamage( math.Clamp( dDamage:GetDamage() / 800, 0, 1 ) )
+	dDamage:ScaleDamage( math.Clamp( ( dDamage:GetDamage() / 800 ) ^ 1.3, 0, 1 ) )
 
 	local flHealth = Lerp( .25, self:Health(), self:GetMaxHealth() )
 

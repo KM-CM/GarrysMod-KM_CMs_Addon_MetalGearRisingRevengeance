@@ -23,7 +23,7 @@ ENT.flVisionPitch = 60
 
 local util_ScreenShake = util.ScreenShake
 
-ENT.tSequenceEvents = {
+ENT.SequenceEvents = {
 	wall_enter = {
 		[ .1 ] = function( self )
 			self:EmitSound "UnmannedGearGRADTransformingSetup"
@@ -313,7 +313,7 @@ RegisterSchedule( "GRADBunker", {
 } )
 
 function ENT:OnTakeDamage( dDamage )
-	dDamage:ScaleDamage( math.Remap( dDamage:GetDamage(), 0, self:Health(), .1, 1 / 3 ) )
+	dDamage:ScaleDamage( math.Clamp( dDamage:GetDamage() / 1200, 0, 1 ) )
 
 	BaseClass.OnTakeDamage( self, dDamage )
 end

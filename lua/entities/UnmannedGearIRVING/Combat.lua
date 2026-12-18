@@ -11,7 +11,7 @@ function ENT:OhBoyItsTimeToJump( pEnemy, MyTable, fOnComplete )
 end
 
 function ENT:Taunt( pEnemy, MyTable )
-	if MyTable.m_bLastRealCrouch then
+	if MyTable.flBoneActuatorsCrouch > .1 then
 		util.ScreenShake( self:GetPos() + self:OBBCenter(), 8, 40, 2, 4096, true )
 		self:EmitSound "GekkoTaunt"
 		return

@@ -3,8 +3,8 @@ DEFINE_BASECLASS "BaseActor"
 function ENT:Initialize()
 	self:SetModel "models/dughoo/mgrr2025/tripod3.mdl"
 	// they get hp, cuz they robot
-	self:SetHealth( 256 )
-	self:SetMaxHealth( 256 )
+	self:SetHealth( 128 )
+	self:SetMaxHealth( 128 )
 	self:SetCollisionBounds( self.vHullMins, self.vHullMaxs )
 	self:PhysicsInitShadow( SOLID_OBB )
 	self:SetBloodColor( BLOOD_COLOR_MECH )
