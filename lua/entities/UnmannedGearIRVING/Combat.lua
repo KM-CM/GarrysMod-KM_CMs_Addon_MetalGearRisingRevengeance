@@ -357,7 +357,7 @@ RegisterSchedule( "GekkoAttackRoundhouse", { Execute = function( self, pSchedule
 	MyTable.MELEE_fvStart = function( self ) return self:GetPos() end
 	MyTable.MELEE_fvEnd = function( self ) return self:GetPos() + self:GetForward() * 180 end
 
-	local vMins, vMaxs = Vector( MyTable.vHullMins ), Vector( MyTable.vHullMaxs )
+	local vMins, vMaxs = Vector( MyTable.vHullDuckMins ), Vector( MyTable.vHullDuckMaxs )
 	local flModelScale = self:GetModelScale()
 	vMins:Mul( flModelScale )
 	vMaxs:Mul( flModelScale )
@@ -533,7 +533,7 @@ RegisterSchedule( "GekkoAttackStraight", { Execute = function( self, pSchedule, 
 	MyTable.MELEE_fvStart = function( self ) return self:GetPos() end
 	MyTable.MELEE_fvEnd = function( self ) return self:GetPos() + self:GetForward() * 200 end
 
-	local vMins, vMaxs = Vector( MyTable.vHullMins ), Vector( MyTable.vHullMaxs )
+	local vMins, vMaxs = Vector( MyTable.vHullDuckMins ), Vector( MyTable.vHullDuckMaxs )
 	local flModelScale = self:GetModelScale()
 	vMins:Mul( flModelScale )
 	vMaxs:Mul( flModelScale )

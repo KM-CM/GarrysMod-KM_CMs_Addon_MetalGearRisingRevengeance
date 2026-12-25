@@ -95,7 +95,7 @@ function ENT:HandleControl( MyTable, pController )
 			MyTable.MELEE_fvStart = function( self ) return self:GetPos() end
 			MyTable.MELEE_fvEnd = function( self ) return self:GetPos() + self:GetForward() * 80 end
 		
-			local vMins, vMaxs = Vector( MyTable.vHullMins ), Vector( MyTable.vHullMaxs )
+			local vMins, vMaxs = Vector( MyTable.vHullDuckMins ), Vector( MyTable.vHullDuckMaxs )
 			local flModelScale = self:GetModelScale()
 			vMins:Mul( flModelScale )
 			vMaxs:Mul( flModelScale )
