@@ -3,7 +3,7 @@ function EFFECT:Init( pData )
 
 	local vPos = pOwner:GetPos()
 
-	FX_EjectaCloud {
+	EjectaCloud {
 		vOrigin = vPos,
 		flMagnitude = 1024
 	}

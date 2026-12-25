@@ -146,8 +146,8 @@ end
 function ENT:Initialize()
 	self:SetModel "models/dughoo/mgrr2025/grad.mdl"
 
-	self:SetHealth( 65536 )
-	self:SetMaxHealth( 65536 )
+	self:SetHealth( 131072 )
+	self:SetMaxHealth( 131072 )
 
 	self:SetCollisionBounds( self.vHullMins, self.vHullMaxs )
 

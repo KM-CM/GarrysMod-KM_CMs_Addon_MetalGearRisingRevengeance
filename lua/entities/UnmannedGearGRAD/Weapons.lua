@@ -10,6 +10,8 @@ ENT.flKordDamping = 14
 ENT.flCannonStiffness = 30
 ENT.flCannonDamping = 10
 
+local ScreenShake = util.ScreenShake
+
 ENT.pActiveWeaponTemplates = {
 	Kord = {
 		Attachment = function() return "Kord" end,
@@ -77,7 +79,9 @@ ENT.pActiveWeaponTemplates = {
 
 		Projectile = function() return "UnmannedGearGRAD76mmShell" end,
 
-		// TODO: HMG reverb
+		Effects = function( self, vShoot ) ScreenShake( vShoot, 48, 250, .18, 3000, true ) end,
+
+		// TODO: Cannon reverb
 		//	ReverbRoomScale = function() return 800 ^ 3 end,
 		//	
 		//	ReverbAtmosphereInside = function() return "WeaponAtmosphereAssaultRifleInside" end,

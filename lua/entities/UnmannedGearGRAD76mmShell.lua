@@ -69,12 +69,28 @@ local CEntity_SetModel = CEntity.SetModel
 local CEntity_PhysicsInit = CEntity.PhysicsInit
 local CEntity_SetHealth = CEntity.SetHealth
 local CEntity_SetMaxHealth = CEntity.SetMaxHealth
+local EFL_NO_WATER_VELOCITY_CHANGE = EFL_NO_WATER_VELOCITY_CHANGE
+local CEntity_AddEFlags = CEntity.AddEFlags
+local CEntity_GetPhysicsObject = CEntity.GetPhysicsObject
+local CPhysObj = FindMetaTable "PhysObj"
+local CPhysObj_EnableDrag = CPhysObj.EnableDrag
+local CPhysObj_SetBuoyancyRatio = CPhysObj.SetBuoyancyRatio
+local CPhysObj_Wake = CPhysObj.Wake
 
 function ENT:Initialize()
 	CEntity_SetModel( self, "models/weapons/w_missile_launch.mdl" )
 	CEntity_PhysicsInit( self, SOLID_VPHYSICS )
 	CEntity_SetHealth( self, 128 )
 	CEntity_SetMaxHealth( self, 128 )
+
+	CEntity_AddEFlags( self, EFL_NO_WATER_VELOCITY_CHANGE )
+
+	local pPhys = CEntity_GetPhysicsObject( self )
+	if IsValid( pPhys ) then
+		CPhysObj_EnableDrag( pPhys, false )
+		CPhysObj_SetBuoyancyRatio( pPhys, 0 )
+		CPhysObj_Wake( pPhys )
+	end
 end
 
 ENT.__PROJECTILE_EXPLOSION__ = true
@@ -103,7 +119,7 @@ function ENT:Think()
 end
 
 local util_BlastDamage = util.BlastDamage
-local CEntity_GetOwner = CEntity.GetOwner
+local GetOwner = GetOwner
 local IsValid = IsValid
 
 local CEntity_GetPos = CEntity.GetPos
@@ -116,6 +132,8 @@ local CEntity_Remove = CEntity.Remove
 local EffectData = EffectData
 local util_Effect = util.Effect
 
+local ScreenShake = util.ScreenShake
+
 function ENT:Detonate( MyTable )
 	MyTable = MyTable || CEntity_GetTable( self )
 
@@ -125,6 +143,9 @@ function ENT:Detonate( MyTable )
 
 	local vCenter = CEntity_OBBCenter( self )
 	vCenter:Add( vPos )
+
+	ScreenShake( vCenter, 45, 200, .35, 3000, true ) // Primary blast wave
+	ScreenShake( vCenter, 14, 18, 5, 2000, true ) // Vestibular aftershock
 
 	local pOwner = GetOwner( self )
 

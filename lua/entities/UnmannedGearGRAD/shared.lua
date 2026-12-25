@@ -186,17 +186,6 @@ function ENT:GetMuzzleFlashPosition( sMuzzleFlash )
 	return vPos + aAngles:Up() * 57 - aAngles:Right() * 3.1
 end
 
-function ENT:GetMuzzleFlashAngles( sMuzzleFlash )
-	if sMuzzleFlash == "UnmannedGearGRAD76mmMuzzleFlash" then
-		local iBoneID = self:LookupBone "bone010"
-		if !iBoneID then return angle_zero end
-		local _, aAngles = self:GetBonePosition( iBoneID )
-		return aAngles:Up():Angle()
-	end
-
-	return self:GetKordAngles()
-end
-
 function ENT:SetupDataTables()
 	self:NetworkVar( "Angle", "KordAngles" )
 end

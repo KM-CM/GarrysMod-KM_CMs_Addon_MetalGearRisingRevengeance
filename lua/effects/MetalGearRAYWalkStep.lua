@@ -1,5 +1,5 @@
 function EFFECT:Init( pData )
-	FX_EjectaCloud {
+	EjectaCloud {
 		vOrigin = pData:GetOrigin(),
 		flMagnitude = 2048,
 		flStrengthOverride = 512,

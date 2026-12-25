@@ -153,7 +153,7 @@ sound.Add {
 	name = "GekkoDistressed",
 	channel = CHAN_STATIC,
 	level = 120,
-	pitch = { 90, 100 },
+	pitch = { 90, 110 },
 	sound = {
 		"^IRVING/DistressA.wav",
 		"^IRVING/DistressB.wav"

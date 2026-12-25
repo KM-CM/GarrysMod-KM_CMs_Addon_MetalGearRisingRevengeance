@@ -379,7 +379,8 @@ local HEAD_DATA = {
 	sOverrideDamping = "flOverrideHeadDampingThisTick",
 	vOffset = Vector( 2.7, -12, 47 ),
 	flPitchClamp = 50,
-	fPostShootAngles = function( self, aShoot ) self:SetMachineGunAngles( aShoot ) end,
+	PostShootAngles = function( self, aShoot ) self:SetMachineGunAngles( aShoot ) end,
+	Rotation = function( aAngles ) return aAngles:Up():Angle() end,
 	PitchAxis = 3,
 	YawAxis = 1
 }
@@ -535,7 +536,7 @@ function ENT:OnTakeDamage( dDamage )
 
 	local pSchedule = self.Schedule
 	if !( pSchedule && pSchedule.m_sName == "GekkoNeuroMuscularInterfaceError" ) then
-		if self.flLegIntegrity <= math.Rand( 0, dDamage:GetDamage() / flHealth * 5 ) then self:SetSchedule "GekkoNeuroMuscularInterfaceError" end
+		if self.flLegIntegrity <= math.Rand( 0, dDamage:GetDamage() / flHealth * 3 ) then self:SetSchedule "GekkoNeuroMuscularInterfaceError" end
 	end
 
 	return BaseClass.OnTakeDamage( self, dDamage )

@@ -1,4 +1,3 @@
-// TODO: Big fucking boom, duh :)
 function EFFECT:Init( pData )
 	local vPos = pData:GetOrigin()
 
@@ -23,7 +22,7 @@ function EFFECT:Init( pData )
 
 	pEmitter:Finish()
 
-	FX_EjectaCloud {
+	EjectaCloud {
 		vOrigin = vPos,
 		flMagnitude = 1600
 	}

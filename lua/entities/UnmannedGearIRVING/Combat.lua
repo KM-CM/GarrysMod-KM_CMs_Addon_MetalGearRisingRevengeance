@@ -197,9 +197,9 @@ RegisterSchedule( "GekkoCharge", {
 	
 			timer.Simple( math.Rand( 0, self:SequenceDuration( self:LookupSequence "charge_start" ) ), function()
 				if !IsValid( self ) || !bInterrupt then return end
-				if math.random( 3 ) == 1 then MyTable.LowIfAvailable( self, MyTable ) end
+				MyTable.LowIfAvailable( self, MyTable )
 			end )
-	
+
 			MyTable.AnimationSystemHalt( self, MyTable )
 	
 			MyTable.PlaySequenceAndMove( self, "charge_start", 1, nil, function( _, flCycle )
